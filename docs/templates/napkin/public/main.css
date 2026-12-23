@@ -1,0 +1,87 @@
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("../images/fonts/PatrickHand-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root,
+[data-bs-theme="light"] {
+  --bs-body-bg: #f5f3ed;
+  --bs-body-color: #171715;
+  --bs-emphasis-color: #171715;
+  --bs-secondary-color: #56544e;
+  --bs-border-color: #b8b5ab;
+  --bs-link-color: #176b17;
+  --bs-link-hover-color: #104c10;
+  --bs-primary: #253b78;
+  --bs-primary-rgb: 37, 59, 120;
+  --bs-font-sans-serif: "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+body {
+  background-color: #f5f3ed;
+  background-image: url("../images/paper.svg");
+  color: #171715;
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+  font-size: 1.1rem;
+}
+
+header,
+.navbar,
+.breadcrumb,
+.toc,
+.article,
+.content {
+  border-color: #b8b5ab;
+}
+
+.navbar {
+  background: #faf080 !important;
+  border-bottom: 2px solid #171715;
+  box-shadow: 0 2px 0 #b8b5ab;
+}
+
+.navbar-brand img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+article,
+.toc,
+.affix,
+.card,
+.alert {
+  background-color: rgba(250, 249, 244, 0.88);
+}
+
+pre,
+code,
+.pagination {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+:focus-visible {
+  outline: 3px solid #253b78;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
