@@ -1,0 +1,26 @@
+@attribute [Stories("Napkin/Number input")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Spinner">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-quantity">How many ideas?</label>
+                <input id="story-quantity" class="napkin-input" type="number" min="0" max="10" step="1" @bind="quantity" />
+                <p aria-live="polite">Ideas: @quantity</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-quantity-disabled">How many ideas?</label>
+                <input id="story-quantity-disabled" class="napkin-input" type="number" value="1" disabled />
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private int? quantity = 1;
+}

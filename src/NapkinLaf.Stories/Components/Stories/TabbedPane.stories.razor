@@ -1,0 +1,46 @@
+@attribute [Stories("Napkin/Tabbed pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Keyboard accessible tabs">
+        <Template>
+            <StoryCanvas>
+                <NapkinTabs Items="tabs" Label="Idea details" @bind-ActiveKey="active">
+                    <ChildContent Context="key"><p>@Contents(key)</p></ChildContent>
+                </NapkinTabs>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Independent instances">
+        <Template>
+            <StoryCanvas>
+                <NapkinTabs Items="tabs" Label="First idea" @bind-ActiveKey="first">
+                    <ChildContent Context="key"><p>First: @key</p></ChildContent>
+                </NapkinTabs>
+                <NapkinTabs Items="tabs" Label="Second idea" @bind-ActiveKey="second">
+                    <ChildContent Context="key"><p>Second: @key</p></ChildContent>
+                </NapkinTabs>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private readonly NapkinTabItem[] tabs =
+    [
+        new("notes", "Notes"),
+        new("materials", "Materials"),
+        new("later", "Later", Disabled: true),
+        new("next", "Next steps")
+    ];
+    private string active = "notes";
+    private string first = "notes";
+    private string second = "materials";
+
+    private static string Contents(string key) => key switch
+    {
+        "notes" => "A little paper plane, folded from a scrap.",
+        "materials" => "One sheet of paper, a sunny windowsill.",
+        _ => "Fold, test, adjust the wings, and try again."
+    };
+}

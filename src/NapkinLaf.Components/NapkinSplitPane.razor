@@ -1,0 +1,55 @@
+@using System.Globalization
+
+<div class="napkin-split" style="@($"--split: {position}%")">
+    <section class="napkin-split-pane" aria-label="@FirstLabel">@First</section>
+    <section class="napkin-split-pane" aria-label="@SecondLabel">@Second</section>
+</div>
+<label class="napkin-label napkin-split-label" for="@id">@DividerLabel: @position%</label>
+<input id="@id" class="napkin-split-range" type="range" min="@Minimum" max="@Maximum" step="1"
+       value="@position" disabled="@Disabled" @oninput="ChangeAsync" />
+
+@code {
+    private readonly string id = $"napkin-split-{Guid.NewGuid():N}";
+    private int position;
+    /// <summary>Content rendered in the first pane.</summary>
+    [Parameter] public RenderFragment? First { get; set; }
+    /// <summary>Content rendered in the second pane.</summary>
+    [Parameter] public RenderFragment? Second { get; set; }
+    /// <summary>Accessible label for the first pane.</summary>
+    [Parameter] public string FirstLabel { get; set; } = "First pane";
+    /// <summary>Accessible label for the second pane.</summary>
+    [Parameter] public string SecondLabel { get; set; } = "Second pane";
+    /// <summary>Accessible label for the divider control.</summary>
+    [Parameter] public string DividerLabel { get; set; } = "Pane divider";
+    /// <summary>The initial divider position as a percentage, clamped to the configured bounds.</summary>
+    [Parameter] public int Position { get; set; } = 50;
+    /// <summary>Invoked when the divider position changes.</summary>
+    [Parameter] public EventCallback<int> PositionChanged { get; set; }
+    /// <summary>The minimum allowed divider position as a percentage.</summary>
+    [Parameter] public int Minimum { get; set; } = 20;
+    /// <summary>The maximum allowed divider position as a percentage.</summary>
+    [Parameter] public int Maximum { get; set; } = 80;
+    /// <summary>Whether the divider can be moved.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Minimum < 1 || Maximum > 99 || Minimum >= Maximum)
+        {
+            throw new ArgumentOutOfRangeException(nameof(Minimum), "Pane bounds must satisfy 1 <= Minimum < Maximum <= 99.");
+        }
+        ArgumentException.ThrowIfNullOrWhiteSpace(FirstLabel);
+        ArgumentException.ThrowIfNullOrWhiteSpace(SecondLabel);
+        ArgumentException.ThrowIfNullOrWhiteSpace(DividerLabel);
+        position = Math.Clamp(Position, Minimum, Maximum);
+    }
+
+    private async Task ChangeAsync(ChangeEventArgs args)
+    {
+        if (!Disabled && int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+        {
+            position = Math.Clamp(value, Minimum, Maximum);
+            await PositionChanged.InvokeAsync(position);
+        }
+    }
+}

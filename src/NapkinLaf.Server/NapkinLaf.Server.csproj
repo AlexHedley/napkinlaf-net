@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>NapkinLaf</RootNamespace>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../NapkinLaf.Components/NapkinLaf.Components.csproj" />
+    <ProjectReference Include="../NapkinLaf.Showcase/NapkinLaf.Showcase.csproj" />
+  </ItemGroup>
+</Project>

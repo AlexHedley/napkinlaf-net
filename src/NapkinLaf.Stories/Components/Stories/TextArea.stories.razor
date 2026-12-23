@@ -1,0 +1,26 @@
+@attribute [Stories("Napkin/Text area")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Notes">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-notes">Notes</label>
+                <textarea id="story-notes" class="napkin-input" placeholder="Write something..." @bind="notes" @bind:event="oninput"></textarea>
+                <p aria-live="polite">@notes.Length characters</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-notes-disabled">Notes</label>
+                <textarea id="story-notes-disabled" class="napkin-input" disabled>Not available yet.</textarea>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string notes = "";
+}

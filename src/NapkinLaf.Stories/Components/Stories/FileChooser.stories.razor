@@ -1,0 +1,28 @@
+@attribute [Stories("Napkin/File chooser")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Choose file">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-file">Choose a sketch</label>
+                <InputFile id="story-file" class="napkin-input" OnChange="FileSelected" />
+                <p aria-live="polite">@fileMessage</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-file-disabled">Choose a sketch</label>
+                <input id="story-file-disabled" class="napkin-input" type="file" disabled />
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string fileMessage = "No file selected.";
+    private void FileSelected(InputFileChangeEventArgs args) =>
+        fileMessage = args.FileCount == 0 ? "No file selected." : $"Selected: {args.File.Name}";
+}

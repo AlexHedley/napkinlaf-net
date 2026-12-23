@@ -1,0 +1,64 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "..",
+          "files": [
+            "src/NapkinLaf.Components/bin/Release/net10.0/NapkinLaf.Components.dll"
+          ]
+        }
+      ],
+      "dest": "api"
+    }
+  ],
+  "build": {
+    "content": [
+      "index.md",
+      "api-reference.md",
+      "toc.yml",
+      "api/**/*.yml"
+    ],
+    "resource": [
+      {
+        "src": "../src/NapkinLaf.Showcase/wwwroot/brand",
+        "files": [
+          "logo.svg",
+          "icon.svg"
+        ],
+        "dest": "images"
+      },
+      {
+        "src": "../src/NapkinLaf.Components/wwwroot",
+        "files": [
+          "paper.svg",
+          "fonts/PatrickHand-Regular.ttf"
+        ],
+        "dest": "images"
+      },
+      {
+        "src": "screenshots",
+        "files": [
+          "docfx-home.png",
+          "docfx-api-reference.png"
+        ],
+        "dest": "screenshots"
+      }
+    ],
+    "output": "_site",
+    "template": [
+      "default",
+      "modern",
+      "templates/napkin"
+    ],
+    "globalMetadata": {
+      "_appTitle": "NapkinLaf.Components",
+      "_appName": "Napkin UI",
+      "_appLogoPath": "images/icon.svg",
+      "_appFaviconPath": "images/icon.svg",
+      "_appFooter": "NapkinLaf.Components · A sketchy little theme for Blazor.",
+      "_enableSearch": true,
+      "_disableContribution": false
+    }
+  }
+}

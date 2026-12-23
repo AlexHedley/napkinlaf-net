@@ -1,0 +1,26 @@
+@attribute [Stories("Napkin/Text input")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Empty">
+        <Template>
+            <StoryCanvas>
+                <label for="story-idea">Your bright idea</label>
+                <input id="story-idea" class="napkin-input" placeholder="A really good idea..." @bind="idea" @bind:event="oninput" />
+                <p aria-live="polite">Your idea: @idea</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label for="story-disabled-input">Saved idea</label>
+                <input id="story-disabled-input" class="napkin-input" value="A little sketch" disabled />
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string idea = "";
+}

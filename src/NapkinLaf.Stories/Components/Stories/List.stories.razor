@@ -1,0 +1,31 @@
+@attribute [Stories("Napkin/List")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Select an idea">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-idea-list">Ideas</label>
+                <select id="story-idea-list" class="napkin-list" size="4" @bind="idea">
+                    <option>Sketch</option>
+                    <option>Prototype</option>
+                    <option>Share</option>
+                    <option disabled>Finished</option>
+                </select>
+                <p aria-live="polite">Selected: @idea</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-list-disabled">Ideas</label>
+                <select id="story-list-disabled" class="napkin-list" size="2" disabled><option>Sketch</option><option>Prototype</option></select>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string idea = "Sketch";
+}

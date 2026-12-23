@@ -1,0 +1,17 @@
+@inject NavigationManager NavigationManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Napkin UI Story</title>
+    <base href="@(new Uri(NavigationManager.BaseUri).AbsolutePath)" />
+    <ImportMap />
+    <link rel="stylesheet" href="@Assets["_content/NapkinLaf.Components/napkin.css"]" />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+<body>
+    <App @rendermode="InteractiveServer" />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

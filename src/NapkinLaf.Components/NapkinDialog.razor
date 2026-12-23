@@ -1,0 +1,29 @@
+@inherits NapkinInteractiveComponent
+
+<dialog @ref="Host" class="napkin-dialog" aria-labelledby="@titleId" @onclose="HandleCloseAsync">
+    <h2 id="@titleId">@Title</h2>
+    @ChildContent
+</dialog>
+
+@code {
+    private readonly string titleId = $"napkin-dialog-{Guid.NewGuid():N}";
+    /// <summary>The non-empty accessible title displayed by the dialog.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>Whether the modal dialog is open.</summary>
+    [Parameter] public bool Open { get; set; }
+    /// <summary>Invoked with <see langword="false"/> when the dialog is dismissed.</summary>
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>Content rendered inside the dialog.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    protected override string ControllerName => "dialog";
+
+    protected override void OnParametersSet() => ArgumentException.ThrowIfNullOrWhiteSpace(Title);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        await InvokeControllerAsync("setOpen", Open);
+    }
+
+    private Task HandleCloseAsync() => Open ? OpenChanged.InvokeAsync(false) : Task.CompletedTask;
+}

@@ -1,0 +1,43 @@
+﻿@inject NavigationManager Navigation
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <meta name="description" content="A hand-drawn, paper-and-ink UI theme and component showcase for .NET 10 Blazor." />
+    <meta name="theme-color" content="#f5f3ed" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Napkin UI for Blazor" />
+    <meta property="og:description" content="A sketchy little paper-and-ink theme for .NET 10 Blazor, inspired by Java Napkin Look &amp; Feel." />
+    <meta property="og:url" content="@Navigation.BaseUri" />
+    <meta property="og:image" content="@SocialPreviewUrl" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Napkin UI for Blazor" />
+    <meta name="twitter:description" content="A sketchy little paper-and-ink theme for .NET 10 Blazor." />
+    <meta name="twitter:image" content="@SocialPreviewUrl" />
+    <link rel="icon" type="image/svg+xml" href="@Assets["_content/NapkinLaf.Showcase/brand/icon.svg"]" />
+    <link rel="apple-touch-icon" href="@Assets["_content/NapkinLaf.Showcase/brand/icon-192.png"]" />
+    <link rel="manifest" href="@Assets["_content/NapkinLaf.Showcase/brand/site.webmanifest"]" />
+    <link rel="stylesheet" href="@Assets["_content/NapkinLaf.Components/napkin.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/NapkinLaf.Showcase/app.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/NapkinLaf.Showcase/samples.css"]" />
+    <link rel="stylesheet" href="@Assets["NapkinLaf.Server.styles.css"]" />
+    <ImportMap />
+    <HeadOutlet />
+</head>
+
+<body class="napkin-theme">
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>
+
+@code {
+    private string SocialPreviewUrl => Navigation.ToAbsoluteUri(Assets["_content/NapkinLaf.Showcase/brand/social-preview.png"]).ToString();
+}

@@ -1,0 +1,61 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@attribute [Stories("Napkin/Editor pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Plain text editor">
+        <Template>
+            <StoryCanvas>
+                <span id="story-editor-label" class="napkin-label">Working notes</span>
+                <div id="story-editor" class="napkin-editor" contenteditable="true" role="textbox"
+                     aria-multiline="true" aria-labelledby="story-editor-label" spellcheck="true">
+                    <p>First, sketch the idea.</p>
+                    <p>Then, try it out.</p>
+                </div>
+                <p>Click in the paper and edit your notes.</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private IJSObjectReference? module;
+    private Task? initialization;
+    private bool disposed;
+    private bool pasteAttached;
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !disposed) initialization = InitializeAsync();
+        return initialization ?? Task.CompletedTask;
+    }
+
+    private async Task InitializeAsync()
+    {
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./napkinStories.js");
+        if (!disposed)
+        {
+            await module.InvokeVoidAsync("attachPlainTextPaste");
+            pasteAttached = true;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (disposed) return;
+        disposed = true;
+        try
+        {
+            if (initialization is not null) await initialization;
+            if (module is not null)
+            {
+                if (pasteAttached) await module.InvokeVoidAsync("detachPlainTextPaste");
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

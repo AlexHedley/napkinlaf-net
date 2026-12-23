@@ -1,0 +1,14 @@
+<button type="button" disabled="@Disabled" @onclick="HandleClickAsync" data-napkin-menu-item>
+    @ChildContent
+</button>
+
+@code {
+    /// <summary>Content rendered inside the menu item.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Whether the menu item is disabled.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Invoked when the enabled menu item is clicked.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    private Task HandleClickAsync(MouseEventArgs args) => Disabled ? Task.CompletedTask : OnClick.InvokeAsync(args);
+}

@@ -1,0 +1,17 @@
+@attribute [Stories("Napkin/Tooltip")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Hover or focus">
+        <Template>
+            <StoryCanvas>
+                <div style="padding-top: 40px;">
+                <NapkinTooltip>
+                    <button class="napkin-button" aria-describedby="story-tip">Save sketch</button>
+                    <span id="story-tip" class="napkin-tooltip-text" role="tooltip">Keep this idea for later.</span>
+                </NapkinTooltip>
+                </div>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>

@@ -1,0 +1,49 @@
+@attribute [Stories("Napkin/Tree")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Project outline">
+        <Template>
+            <StoryCanvas>
+                <nav class="napkin-tree-scroll napkin-scroll" aria-label="Project outline" tabindex="0">
+                    <ul class="napkin-tree">
+                        <li>
+                            <details open>
+                                <summary>Napkin project</summary>
+                                <ul>
+                                    <li><button class="napkin-button" aria-current="@(selected == "Ideas" ? "true" : null)" @onclick='() => selected = "Ideas"'>Ideas</button></li>
+                                    <li>
+                                        <details open>
+                                            <summary>Prototypes</summary>
+                                            <ul>
+                                                <li>
+                                                    <details open>
+                                                        <summary>Paper plane</summary>
+                                                        <ul>
+                                                            <li><button class="napkin-button" aria-current="@(selected == "Wing study" ? "true" : null)" @onclick='() => selected = "Wing study"'>Wing study</button></li>
+                                                            <li><button class="napkin-button" aria-current="@(selected == "Test flights" ? "true" : null)" @onclick='() => selected = "Test flights"'>Test flights</button></li>
+                                                        </ul>
+                                                    </details>
+                                                </li>
+                                                <li><button class="napkin-button" aria-current="@(selected == "Tiny garden" ? "true" : null)" @onclick='() => selected = "Tiny garden"'>Tiny garden</button></li>
+                                            </ul>
+                                        </details>
+                                    </li>
+                                    <li><details><summary>Field notes</summary><ul>
+                                        <li><button class="napkin-button" aria-current="@(selected == "Materials" ? "true" : null)" @onclick='() => selected = "Materials"'>Materials</button></li>
+                                        <li><button class="napkin-button" aria-current="@(selected == "Measurements" ? "true" : null)" @onclick='() => selected = "Measurements"'>Measurements</button></li>
+                                    </ul></details></li>
+                                </ul>
+                            </details>
+                        </li>
+                    </ul>
+                </nav>
+                <p aria-live="polite">Selected: @selected</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string selected = "Wing study";
+}

@@ -1,0 +1,27 @@
+@attribute [Stories("Napkin/Desktop pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Workspace">
+        <Template>
+            <StoryCanvas>
+                <section class="napkin-desktop" aria-label="Workspace">
+                    <button class="napkin-desktop-icon" @onclick="() => open = !open">
+                        <span aria-hidden="true">▧</span><span>Sketches</span>
+                    </button>
+                    @if (open)
+                    {
+                        <div class="napkin-window" role="group" aria-label="Sketches workspace window">
+                            <header class="napkin-window-titlebar"><strong>Sketches</strong><button class="napkin-button" aria-label="Close sketches window" @onclick="() => open = false">×</button></header>
+                            <div class="napkin-window-content">A lightweight workspace for a few open ideas.</div>
+                        </div>
+                    }
+                </section>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool open = true;
+}

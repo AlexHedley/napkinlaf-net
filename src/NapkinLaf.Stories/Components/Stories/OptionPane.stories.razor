@@ -1,0 +1,53 @@
+@attribute [Stories("Napkin/Option pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Confirmation">
+        <Template>
+            <StoryCanvas>
+                <NapkinButton Primary="true" OnClick="() => showConfirmation = true">Discard sketch</NapkinButton>
+                <NapkinDialog Title="Discard this sketch?" @bind-Open="showConfirmation">
+                    <p>Your idea will be gone. This cannot be undone.</p>
+                    <div class="napkin-toolbar" role="group" aria-label="Confirmation">
+                        <NapkinButton autofocus OnClick='() => Resolve("Kept the sketch")'>Keep it</NapkinButton>
+                        <NapkinButton OnClick='() => Resolve("Sketch discarded")'>Discard</NapkinButton>
+                    </div>
+                </NapkinDialog>
+                <p aria-live="polite">@message</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Alert">
+        <Template>
+            <StoryCanvas>
+                @if (showAlert)
+                {
+                    <NapkinPanel Class="napkin-dialog" role="alert" aria-labelledby="story-alert-title">
+                        <h2 id="story-alert-title">A small warning</h2>
+                        <p>This sketch has not been saved yet.</p>
+                        <NapkinButton OnClick="DismissAlert">Got it</NapkinButton>
+                    </NapkinPanel>
+                }
+                <p aria-live="polite">@message</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool showConfirmation;
+    private bool showAlert = true;
+    private string message = "No changes yet";
+
+    private void Resolve(string result)
+    {
+        message = result;
+        showConfirmation = false;
+    }
+
+    private void DismissAlert()
+    {
+        showAlert = false;
+        message = "Reminder dismissed";
+    }
+}

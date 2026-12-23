@@ -1,0 +1,178 @@
+@page "/samples/desktop"
+@layout SampleLayout
+
+<PageTitle>Blueprint desktop - Napkin UI</PageTitle>
+
+<div class="sample-intro">
+    <h1>Blueprints &amp; little paper windows</h1>
+    <p>The original <a href="https://napkinlaf.sourceforge.net/BlueprintFrames.html">Blueprint Frames screenshot</a>
+        pairs blue drafting paper with yellow internal frames. This responsive workspace reimagines that contrast.</p>
+</div>
+<NapkinTheme Class="sample-blueprint">
+    <section class="napkin-root" aria-label="Blueprint application">
+        <header class="napkin-root-header"><span>SwingSet / Internal frames</span><a href="samples/swingset">Back to buttons</a></header>
+        <div class="napkin-root-content sample-desktop-layout">
+            <div class="@($"napkin-desktop sample-desktop {(overlap ? "sample-overlap" : "")}")" role="region" aria-label="Sketch desktop">
+                @foreach (var window in windows)
+                {
+                    @if (window.Minimized)
+                    {
+                        <button @key="window.Id" class="napkin-desktop-icon sample-postit" type="button" @onclick="() => Restore(window)">
+                            <span aria-hidden="true">[+]</span> Restore @window.Title
+                        </button>
+                    }
+                    else
+                    {
+                        <section @key="window.Id" class="@($"napkin-window sample-postit {(window.Maximized ? "maximized" : "")}")" style="@(overlap ? $"{(window.Maximized ? "" : $"left:{window.X}%;top:{window.Y}%;width:{window.Width}%;")}z-index:{window.ZIndex}" : null)" aria-labelledby="@($"window-{window.Id}")">
+                            <header class="napkin-window-titlebar">
+                                <span id="@($"window-{window.Id}")">@window.Title</span>
+                                <div class="napkin-window-controls">
+                                    @if (window.CanMinimize)
+                                    {
+                                        <NapkinButton aria-label="@($"Minimize {window.Title}")" OnClick="() => Minimize(window)">_</NapkinButton>
+                                    }
+                                    @if (window.CanMaximize)
+                                    {
+                                        <NapkinButton aria-label="@($"{(window.Maximized ? "Restore" : "Maximize")} {window.Title}")" OnClick="() => window.Maximized = !window.Maximized">[]</NapkinButton>
+                                    }
+                                    @if (window.CanClose)
+                                    {
+                                        <NapkinButton aria-label="@($"Close {window.Title}")" OnClick="() => Close(window)">x</NapkinButton>
+                                    }
+                                </div>
+                            </header>
+                            <div class="napkin-window-content napkin-scroll">
+                                <svg class="sample-sailboat" viewBox="0 0 300 150" role="img" aria-label="An original line drawing of a sailboat">
+                                    <path d="M25 121 Q52 112 78 121 T130 121 T182 121 T234 121 T286 121 M64 99 L239 101 L214 125 L88 123 Z M149 19 L150 98 M142 27 L83 89 L142 87 Z M158 35 L209 90 L158 88 Z" fill="none" stroke="currentColor" stroke-width="2" />
+                                    <circle cx="250" cy="27" r="15" fill="none" stroke="currentColor" stroke-width="2" />
+                                </svg>
+                                <p>@window.Note</p>
+                            </div>
+                        </section>
+                    }
+                }
+                @if (windows.Count == 0)
+                {
+                    <p class="sample-empty-desktop">A clean sheet. Create a frame to begin again.</p>
+                }
+            </div>
+            <aside class="sample-postit sample-generator" aria-labelledby="generator-title">
+                <h2 id="generator-title">Internal frame generator</h2>
+                <label class="napkin-label" for="frame-title">Frame title</label>
+                <input id="frame-title" class="napkin-input" maxlength="40" @bind="title" />
+                <label class="napkin-label" for="frame-note">A small note</label>
+                <textarea id="frame-note" class="napkin-input" maxlength="160" @bind="note"></textarea>
+                <label class="sample-choice"><input type="checkbox" @bind="startMaximized" /> Start maximized</label>
+                <label class="sample-choice"><input type="checkbox" @bind="canResize" /> Resizable</label>
+                <label class="sample-choice"><input type="checkbox" @bind="canMinimize" /> Minimizable</label>
+                <label class="sample-choice"><input type="checkbox" @bind="canMaximize" /> Maximizable</label>
+                <label class="sample-choice"><input type="checkbox" @bind="canClose" /> Closable</label>
+                <NapkinButton Primary="true" Disabled="@(windows.Count >= 6)" OnClick="Create">Create frame</NapkinButton>
+                <p>Up to six frames; sliders position windows, without pointer dragging.</p>
+                <label class="sample-choice"><input id="overlap-arrangement" type="checkbox" @bind="overlap" /> Arrange as overlapping frames</label>
+                @if (overlap && windows.Any(window => !window.Minimized))
+                {
+                    <label class="napkin-label" for="arrange-frame">Arrange frame</label>
+                    <select id="arrange-frame" class="napkin-input" @bind="selectedWindowId">
+                        @foreach (var window in windows.Where(window => !window.Minimized))
+                        {
+                            <option value="@window.Id">@window.Title</option>
+                        }
+                    </select>
+                    @if (windows.Any(window => window.Id == selectedWindowId && !window.Minimized))
+                    {
+                        <label class="napkin-label" for="frame-x">Horizontal position: @SelectedWindow.X%</label>
+                        <input id="frame-x" type="range" min="0" max="40" @bind="SelectedWindow.X" @bind:event="oninput" disabled="@(!SelectedWindow.CanResize)" />
+                        <label class="napkin-label" for="frame-y">Vertical position: @SelectedWindow.Y%</label>
+                        <input id="frame-y" type="range" min="0" max="60" @bind="SelectedWindow.Y" @bind:event="oninput" disabled="@(!SelectedWindow.CanResize)" />
+                        <label class="napkin-label" for="frame-width">Frame width: @SelectedWindow.Width%</label>
+                        <input id="frame-width" type="range" min="28" max="60" @bind="SelectedWindow.Width" @bind:event="oninput" disabled="@(!SelectedWindow.CanResize)" />
+                        <NapkinButton OnClick="BringToFront">Bring selected frame to front</NapkinButton>
+                    }
+                }
+                <hr class="napkin-separator" />
+                <NapkinMenu Label="Workspace actions" SummaryClass="napkin-button">
+                    <NapkinMenuItem Disabled="@(windows.Count == 0)" OnClick="RestoreAll">Restore all</NapkinMenuItem>
+                    <NapkinMenuItem Disabled="@(windows.Count == 0)" OnClick="() => clearOpen = true">Clear desktop...</NapkinMenuItem>
+                </NapkinMenu>
+            </aside>
+        </div>
+        <footer class="napkin-root-footer" role="status">@message / @windows.Count frames</footer>
+    </section>
+</NapkinTheme>
+<NapkinDialog Title="Clear the drafting table?" @bind-Open="clearOpen">
+    <p>This removes the sample frames on this page.</p>
+    <div class="sample-actions">
+        <NapkinButton OnClick="() => clearOpen = false">Keep them</NapkinButton>
+        <NapkinButton OnClick="Clear">Clear desktop</NapkinButton>
+    </div>
+</NapkinDialog>
+
+@code {
+    private sealed class SketchWindow(int id, string title, string note, bool canResize, bool canMinimize, bool canMaximize, bool canClose, int x, int y, int width, int zIndex)
+    {
+        public int Id { get; } = id;
+        public string Title { get; } = title;
+        public string Note { get; } = note;
+        public bool CanResize { get; } = canResize;
+        public bool CanMinimize { get; } = canMinimize;
+        public bool CanMaximize { get; } = canMaximize;
+        public bool CanClose { get; } = canClose;
+        public int X { get; set; } = x;
+        public int Y { get; set; } = y;
+        public int Width { get; set; } = width;
+        public int ZIndex { get; set; } = zIndex;
+        public bool Minimized { get; set; }
+        public bool Maximized { get; set; }
+    }
+    private readonly List<SketchWindow> windows =
+    [
+        new(1, "Frame 1 / A small voyage", "Draw the idea before you build it.", true, true, true, true, 3, 5, 48, 1),
+        new(2, "Frame 2 / Tomorrow", "Leave room for a different direction.", true, true, true, true, 27, 24, 48, 2),
+        new(3, "Frame 3 / Pocket sketch", "A minimized idea, ready to restore.", true, true, true, true, 14, 42, 48, 3) { Minimized = true }
+    ];
+    private string title = "A new direction", note = "Every good plan starts as a sketch.", message = "Ready to sketch";
+    private int nextId = 4;
+    private int selectedWindowId = 1;
+    private int nextZIndex = 4;
+    private bool startMaximized, clearOpen, overlap, canResize = true, canMinimize = true, canMaximize = true, canClose = true;
+    private SketchWindow SelectedWindow => windows.First(window => window.Id == selectedWindowId);
+    private void Create()
+    {
+        if (windows.Count >= 6) return;
+        var id = nextId++;
+        windows.Add(new(id, string.IsNullOrWhiteSpace(title) ? "Untitled frame" : title.Trim(), note, canResize, canMinimize, canMaximize, canClose, 8 + windows.Count * 5, 8 + windows.Count * 5, 48, nextZIndex++) { Maximized = startMaximized });
+        selectedWindowId = id;
+        message = "Frame created";
+    }
+    private void Close(SketchWindow window)
+    {
+        windows.Remove(window);
+        if (window.Id == selectedWindowId) SelectAvailableWindow();
+        message = $"{window.Title} closed";
+    }
+    private void Minimize(SketchWindow window)
+    {
+        window.Minimized = true;
+        if (window.Id == selectedWindowId) SelectAvailableWindow();
+    }
+    private void Restore(SketchWindow window)
+    {
+        window.Minimized = false;
+        if (!windows.Any(item => item.Id == selectedWindowId && !item.Minimized)) selectedWindowId = window.Id;
+    }
+    private void SelectAvailableWindow() => selectedWindowId = windows.FirstOrDefault(window => !window.Minimized)?.Id ?? 0;
+    private void BringToFront() => SelectedWindow.ZIndex = nextZIndex++;
+    private void RestoreAll()
+    {
+        foreach (var window in windows) window.Minimized = window.Maximized = false;
+        if (!windows.Any(window => window.Id == selectedWindowId)) SelectAvailableWindow();
+        message = "All frames restored";
+    }
+    private void Clear()
+    {
+        windows.Clear();
+        clearOpen = false;
+        message = "Desktop cleared";
+    }
+}

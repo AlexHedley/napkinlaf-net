@@ -1,0 +1,32 @@
+@attribute [Stories("Napkin/Buttons")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Primary">
+        <Template>
+            <StoryCanvas>
+                <NapkinButton Primary="true" OnClick="() => count++">A good idea! ✦</NapkinButton>
+                <p aria-live="polite">Ideas: @count</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Secondary">
+        <Template>
+            <StoryCanvas><NapkinButton>Start over ↺</NapkinButton></StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas><NapkinButton Disabled="true">Not yet</NapkinButton></StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Link">
+        <Template>
+            <StoryCanvas><a class="napkin-button primary" href="#button-link">Explore the components ↗</a></StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private int count;
+}

@@ -1,0 +1,20 @@
+@attribute [Stories("Napkin/Checkbox")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Checklist">
+        <Template>
+            <StoryCanvas>
+                <label><input type="checkbox" @bind="dreamBig" /> Dream up something big</label><br />
+                <label><input type="checkbox" @bind="makeMess" /> Make a little mess</label><br />
+                <label><input type="checkbox" disabled /> Not yet</label>
+                <p aria-live="polite">@((dreamBig ? 1 : 0) + (makeMess ? 1 : 0)) of 2 checked</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool dreamBig = true;
+    private bool makeMess;
+}

@@ -1,0 +1,171 @@
+@page "/samples/studio"
+@layout SampleLayout
+
+<PageTitle>Studio workspace - Napkin UI</PageTitle>
+
+<div class="sample-intro">
+    <h1>A little paper studio</h1>
+    <p>A responsive IDE-inspired composition of navigation, split panes, tabs, toolbars, and settings. The panels are real web controls, not a desktop-window emulation.</p>
+</div>
+<section class="sample-java-window sample-studio @(showGrid ? "sample-studio-grid" : "")" style="@($"--studio-accent: {AccentColor}")" aria-label="Paper studio workspace">
+    <div class="window-title"><span class="green-ink">Napkin Studio / @selectedFile</span><span aria-hidden="true">v [] x</span></div>
+    <nav class="napkin-menu-bar" aria-label="Studio menu">
+        <NapkinMenu Label="File">
+            <NapkinMenuItem OnClick="NewNote">New note</NapkinMenuItem>
+            <hr class="napkin-menu-separator" />
+            <NapkinMenuItem OnClick="() => optionsOpen = true">Preferences...</NapkinMenuItem>
+        </NapkinMenu>
+        <NapkinMenu Label="Navigate">
+            <NapkinMenuItem OnClick='() => SelectFile("Ideas.md")'>Ideas</NapkinMenuItem>
+            <NapkinMenuItem OnClick='() => SelectFile("Field-notes.txt")'>Field notes</NapkinMenuItem>
+        </NapkinMenu>
+        <NapkinMenu Label="Help"><NapkinMenuItem OnClick="() => optionsOpen = true">Workspace settings</NapkinMenuItem></NapkinMenu>
+    </nav>
+    <div class="napkin-toolbar" role="toolbar" aria-label="Workspace actions">
+        <NapkinButton OnClick="NewNote">New note</NapkinButton>
+        <NapkinButton OnClick='() => status = "Preview updated for " + selectedFile'>Preview</NapkinButton>
+        <NapkinButton OnClick="() => optionsOpen = true">Preferences</NapkinButton>
+        <span class="napkin-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+        <a class="napkin-button" href="samples/forms">Open form samples</a>
+    </div>
+    <NapkinTabs Items="workspaceTabs" Label="Studio views" @bind-ActiveKey="workspaceTab">
+        <ChildContent Context="tab">
+            @if (tab == "workspace")
+            {
+                <NapkinSplitPane FirstLabel="Project navigator" SecondLabel="Editor and output" DividerLabel="Navigator width" @bind-Position="split">
+                    <First>
+                        <h2>Project</h2>
+                        <nav aria-label="Project files">
+                            <ul class="napkin-tree">
+                                <li><details open><summary>paper-studio</summary><ul>
+                                    <li><details open><summary>notes</summary><ul>
+                                        @foreach (var file in files)
+                                        {
+                                            <li><button class="napkin-button" aria-current="@(selectedFile == file ? "page" : null)" @onclick="() => SelectFile(file)">@file</button></li>
+                                        }
+                                    </ul></details></li>
+                                    <li><button class="napkin-button" @onclick='() => status = "Stylesheet selected"'>studio.css</button></li>
+                                </ul></details></li>
+                            </ul>
+                        </nav>
+                    </First>
+                    <Second>
+                        <NapkinSplitPane FirstLabel="Editor" SecondLabel="Studio tools" DividerLabel="Editor width" @bind-Position="editorSplit">
+                            <First>
+                                <div class="sample-studio-main">
+                                    <div class="napkin-toolbar" role="toolbar" aria-label="Editor formatting">
+                                        <button class="napkin-button" type="button" aria-label="Bold preview" aria-pressed="@(bold ? "true" : "false")" @onclick="() => bold = !bold"><strong>B</strong></button>
+                                        <button class="napkin-button" type="button" aria-label="Italic preview" aria-pressed="@(italic ? "true" : "false")" @onclick="() => italic = !italic"><em>I</em></button>
+                                        <span class="napkin-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+                                        <button class="napkin-button" type="button" @onclick='() => status = "Editor preview refreshed"'>Refresh preview</button>
+                                    </div>
+                                    <NapkinTabs Items="editorTabs" Label="Editor panels" @bind-ActiveKey="editorTab">
+                                        <ChildContent Context="editor">
+                                            @if (editor == "source")
+                                            {
+                                                <label class="napkin-label" for="studio-source">Notes source (read only preview)</label>
+                                                <pre id="studio-source" class="@($"sample-studio-source napkin-scroll {(wrapLines ? "sample-wrap-lines" : "sample-no-wrap")}")" style="@($"font-size:{fontSize}px")" tabindex="0">@SourceText</pre>
+                                            }
+                                            else
+                                            {
+                                                <section class="napkin-panel sample-studio-preview" aria-label="Rendered note preview">
+                                                    <h2>@selectedFile</h2>
+                                                    <p class="@($"sample-studio-note {(bold ? "is-bold" : "")} {(italic ? "is-italic" : "")}")">@SelectedNote</p>
+                                                    <p class="sample-pencil-note">A small idea, ready to grow.</p>
+                                                </section>
+                                            }
+                                        </ChildContent>
+                                    </NapkinTabs>
+                                    <details class="sample-studio-output" open>
+                                        <summary>Output / messages</summary>
+                                        <div class="napkin-scroll" role="region" aria-label="Studio messages" tabindex="0">
+                                            <p>Workspace ready.</p>
+                                            <p>@status</p>
+                                        </div>
+                                    </details>
+                                </div>
+                            </First>
+                            <Second>
+                                <aside class="sample-studio-toolpanels">
+                                    <h2>Tasks</h2>
+                                    <ul>
+                                        <li>Review the outline</li>
+                                        <li>Sketch a small prototype</li>
+                                        <li>Leave a note for later</li>
+                                    </ul>
+                                </aside>
+                            </Second>
+                        </NapkinSplitPane>
+                    </Second>
+                </NapkinSplitPane>
+            }
+            else
+            {
+                <NapkinPanel>
+                    <h2>About this workspace</h2>
+                    <p>Adjust the split divider with its labelled range input. Navigate the file tree with native disclosure controls and select a source or preview tab.</p>
+                    <p>No project files are saved or sent to a server.</p>
+                    <NapkinButton OnClick="() => optionsOpen = true">Open preferences</NapkinButton>
+                </NapkinPanel>
+            }
+        </ChildContent>
+    </NapkinTabs>
+    <WorkspaceStatusBar Workspace="Napkin Studio" Status="@status" Detail="@($"Local workspace / {selectedFile}")" />
+</section>
+
+<NapkinDialog Title="Studio preferences" @bind-Open="optionsOpen">
+    <NapkinTabs Items="preferenceTabs" Label="Preference categories" @bind-ActiveKey="preferenceTab">
+        <ChildContent Context="category">
+            @if (category == "appearance")
+            {
+                <fieldset class="sample-group">
+                    <legend>Appearance</legend>
+                    <label class="sample-choice"><input type="checkbox" @bind="showGrid" /> Show drafting grid</label>
+                    <label class="napkin-label" for="studio-ink">Accent ink</label>
+                    <select id="studio-ink" class="napkin-input" @bind="accent"><option>Blue</option><option>Green</option><option>Coral</option></select>
+                </fieldset>
+            }
+            else
+            {
+                <fieldset class="sample-group">
+                    <legend>Editor</legend>
+                    <label class="sample-choice"><input type="checkbox" @bind="wrapLines" /> Wrap long lines</label>
+                    <label class="napkin-label" for="studio-font-size">Text size: @fontSize</label>
+                    <input id="studio-font-size" type="range" min="14" max="24" @bind="fontSize" @bind:event="oninput" />
+                </fieldset>
+            }
+        </ChildContent>
+    </NapkinTabs>
+    <div class="sample-actions">
+        <NapkinButton OnClick="() => optionsOpen = false">Close preferences</NapkinButton>
+    </div>
+</NapkinDialog>
+
+@code {
+    private readonly string[] files = ["Ideas.md", "Field-notes.txt", "Plan.md"];
+    private readonly NapkinTabItem[] workspaceTabs = [new("workspace", "Workspace"), new("about", "About")];
+    private readonly NapkinTabItem[] editorTabs = [new("source", "Source"), new("preview", "Preview")];
+    private readonly NapkinTabItem[] preferenceTabs = [new("appearance", "Appearance"), new("editor", "Editor")];
+    private string selectedFile = "Ideas.md", workspaceTab = "workspace", editorTab = "source", preferenceTab = "appearance";
+    private string status = "Workspace ready.", accent = "Blue";
+    private int split = 26, editorSplit = 68, fontSize = 17;
+    private bool optionsOpen, showGrid = true, wrapLines = true, bold, italic;
+    private string AccentColor => accent switch { "Green" => "var(--green)", "Coral" => "var(--coral)", _ => "var(--blue)" };
+    private string SelectedNote => selectedFile switch
+    {
+        "Field-notes.txt" => "Leave space for a new thought beside every sketch.",
+        "Plan.md" => "Build a paper prototype, test the fold, then revise.",
+        _ => "Start with a small idea and give it room to grow."
+    };
+    private string SourceText => $"# {selectedFile}\n\n{SelectedNote}\n";
+    private void SelectFile(string file)
+    {
+        selectedFile = file;
+        status = $"{file} selected";
+    }
+    private void NewNote()
+    {
+        SelectFile("Untitled.md");
+        editorTab = "preview";
+    }
+}

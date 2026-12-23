@@ -1,0 +1,78 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@attribute [Stories("Napkin/Text pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Rich text editor">
+        <Template>
+            <StoryCanvas>
+                <p>Select text in the editor, then choose a format.</p>
+                <div class="napkin-toolbar" role="group" aria-label="Text formatting">
+                    <button class="napkin-button" type="button" aria-label="Bold" @onmousedown:preventDefault="true" @onclick="BoldAsync"><strong>B</strong></button>
+                    <button class="napkin-button" type="button" aria-label="Italic" @onmousedown:preventDefault="true" @onclick="ItalicAsync"><em>I</em></button>
+                    <button class="napkin-button" type="button" aria-label="Underline" @onmousedown:preventDefault="true" @onclick="UnderlineAsync"><u>U</u></button>
+                </div>
+                <div id="story-rich-editor" class="napkin-rich-editor" contenteditable="true" role="textbox"
+                     aria-multiline="true" aria-label="Rich text notes" spellcheck="true">
+                    <p>A <strong>bright</strong> idea starts small.</p>
+                    <p>Make a note, then make it <em>better</em>.</p>
+                </div>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private IJSObjectReference? module;
+    private Task? initialization;
+    private bool disposed;
+    private bool pasteAttached;
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !disposed) initialization = InitializeAsync();
+        return initialization ?? Task.CompletedTask;
+    }
+
+    private async Task InitializeAsync()
+    {
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./napkinStories.js");
+        if (!disposed)
+        {
+            await module.InvokeVoidAsync("attachPlainTextPaste");
+            pasteAttached = true;
+        }
+    }
+
+    private async Task FormatAsync(string tagName)
+    {
+        if (!disposed && pasteAttached && module is not null)
+        {
+            await module.InvokeVoidAsync("formatSelection", "story-rich-editor", tagName);
+        }
+
+    }
+
+    private Task BoldAsync() => FormatAsync("strong");
+    private Task ItalicAsync() => FormatAsync("em");
+    private Task UnderlineAsync() => FormatAsync("u");
+
+    public async ValueTask DisposeAsync()
+    {
+        if (disposed) return;
+        disposed = true;
+        try
+        {
+            if (initialization is not null) await initialization;
+            if (module is not null)
+            {
+                if (pasteAttached) await module.InvokeVoidAsync("detachPlainTextPaste");
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

@@ -1,0 +1,42 @@
+@using System.Text.RegularExpressions
+@attribute [Stories("Napkin/Formatted input")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Validation">
+        <Template>
+            <StoryCanvas>
+                <form @onsubmit="Validate" @onsubmit:preventDefault novalidate>
+                    <label class="napkin-label" for="story-reference">Reference number</label>
+                    <input id="story-reference" class="napkin-input" inputmode="numeric" placeholder="123-4567"
+                           maxlength="8" pattern="[0-9]{3}-[0-9]{4}" required @bind="reference" @bind:event="oninput"
+                           aria-describedby="reference-help" aria-invalid="@(showError ? "true" : "false")" />
+                    <p id="reference-help" class="@(showError ? "napkin-error" : "")" aria-live="polite">
+                        @(showError ? "Enter three digits, a hyphen, and four digits." : "Use the format 123-4567.")
+                    </p>
+                    <button class="napkin-button" type="submit">Check format</button>
+                    @if (valid)
+                    {
+                        <span role="status">Looks good!</span>
+                    }
+                </form>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-reference-disabled">Reference number</label>
+                <input id="story-reference-disabled" class="napkin-input" value="123-4567" disabled />
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string reference = "";
+    private bool attempted;
+    private bool valid => attempted && Regex.IsMatch(reference, @"^[0-9]{3}-[0-9]{4}$");
+    private bool showError => attempted && !valid;
+    private void Validate() => attempted = true;
+}

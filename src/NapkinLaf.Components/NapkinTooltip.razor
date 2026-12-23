@@ -1,0 +1,11 @@
+@inherits NapkinInteractiveComponent
+
+<span @ref="Host" class="napkin-tooltip">
+    @ChildContent
+</span>
+
+@code {
+    /// <summary>Content containing the tooltip trigger and tooltip text.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    protected override string ControllerName => "tooltip";
+}
