@@ -1,0 +1,17 @@
+@attribute [Stories("Napkin/Scroll pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Scrollable notes">
+        <Template>
+            <StoryCanvas>
+                <div class="napkin-panel napkin-scroll" role="region" aria-label="Scrollable notes" tabindex="0" style="height: 120px;">
+                    <p>First idea: start with a sketch.</p>
+                    <p>Second idea: try it out.</p>
+                    <p>Third idea: make a little mess.</p>
+                    <p>Fourth idea: share what you learned.</p>
+                </div>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>

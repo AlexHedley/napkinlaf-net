@@ -1,0 +1,25 @@
+@attribute [Stories("Napkin/Root pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Application shell">
+        <Template>
+            <StoryCanvas>
+                <div class="napkin-root">
+                    <header class="napkin-root-header">
+                        <strong>Little Ideas</strong>
+                        <nav aria-label="Workspace navigation">
+                            <a href="#root-ideas">Ideas</a> · <a href="#root-notes">Notes</a>
+                        </nav>
+                    </header>
+                    <main class="napkin-root-content" id="root-ideas">
+                        <h2>Today’s sketch</h2>
+                        <p>A reusable application shell keeps navigation, content, and status in familiar places.</p>
+                        <section id="root-notes"><h3>Notes</h3><p>Ideas are easier to revisit when they have a home.</p></section>
+                    </main>
+                    <footer class="napkin-root-footer"><span>Draft saved locally</span><span>1 idea</span></footer>
+                </div>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>

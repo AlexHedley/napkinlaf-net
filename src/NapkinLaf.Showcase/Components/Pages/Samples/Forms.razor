@@ -1,0 +1,232 @@
+@page "/samples/forms"
+@layout SampleLayout
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@using System.Text.RegularExpressions
+
+<PageTitle>Forms and notebook - Napkin UI</PageTitle>
+
+<div class="sample-intro">
+    <h1>The idea workshop</h1>
+    <p>A practical companion to the reference scenes: native form controls, validation, choosers,
+        progress, tree/list navigation, independent tabs, and a small editable notebook.</p>
+</div>
+<NapkinSplitPane FirstLabel="Notebook navigation" SecondLabel="Workshop" @bind-Position="split">
+    <First>
+        <h2>Project notebook</h2>
+        <ul class="napkin-tree">
+            <li><details open><summary>Paper projects</summary><ul>
+                <li><a href="samples/forms#brief">Project brief</a></li>
+                <li><a href="samples/forms#notebook">Notebook</a></li>
+                <li><details><summary>Reference scenes</summary><ul>
+                    <li><a href="samples/swingset">Buttons</a></li><li><a href="samples/tables">Table</a></li>
+                </ul></details></li>
+            </ul></details></li>
+        </ul>
+        <hr class="napkin-separator" />
+        <label class="napkin-label" for="idea-list">Choose an idea</label>
+        <select id="idea-list" class="napkin-list" size="4" @bind="idea">
+            <option>Paper plane</option><option>Window garden</option><option>Pocket notebook</option><option disabled>Archived idea</option>
+        </select>
+        <p role="status">Working on: @idea</p>
+        <label class="napkin-label" for="archive-list">Archive (read only)</label>
+        <select id="archive-list" class="napkin-list" size="2" disabled><option>Last year's plans</option><option>Early drafts</option></select>
+        <div class="napkin-scroll sample-reading" tabindex="0" role="region" aria-label="Field notes">
+            <h3>Field notes</h3>
+            @for (var index = 1; index <= 12; index++)
+            {
+                <p>Note @index: Leave a little room in the margin for the next idea.</p>
+            }
+        </div>
+    </First>
+    <Second>
+        <section id="brief" aria-labelledby="brief-title">
+            <h2 id="brief-title">A brief for @idea</h2>
+            <NapkinTabs Items="briefTabs" Label="Project settings">
+                <ChildContent Context="tab">
+                    @if (tab == "details")
+                    {
+                        <form class="sample-form" @onsubmit="Submit" @onsubmit:preventDefault novalidate>
+                            <label for="project-name">Project name</label>
+                            <input id="project-name" class="napkin-input" @bind="project" maxlength="80" required aria-invalid="@(attempted && string.IsNullOrWhiteSpace(project) ? "true" : "false")" aria-describedby="form-result" />
+                            <label for="project-reference">Reference (123-4567)</label>
+                            <input id="project-reference" class="napkin-input" @bind="reference" @bind:event="oninput" maxlength="8" pattern="[0-9]{3}-[0-9]{4}" required aria-invalid="@(attempted && !ReferenceValid ? "true" : "false")" aria-describedby="form-result" />
+                            <label for="project-category">Category</label>
+                            <select id="project-category" class="napkin-input" @bind="category"><option>Prototype</option><option>Experiment</option><option>Ready to share</option></select>
+                            <label for="project-material">Material (or write your own)</label>
+                            <input id="project-material" class="napkin-input" list="materials" @bind="material" />
+                            <datalist id="materials"><option value="Recycled paper" /><option value="Card" /><option value="Tracing paper" /></datalist>
+                            <label for="project-password">Sample passphrase (not saved)</label>
+                            <input id="project-password" class="napkin-input" type="password" autocomplete="new-password" />
+                            <label for="project-copies">Copies</label>
+                            <input id="project-copies" class="napkin-input" type="number" min="1" max="20" @bind="copies" aria-invalid="@(attempted && copies is < 1 or > 20 ? "true" : "false")" aria-describedby="form-result" />
+                            <label for="project-summary">Summary</label>
+                            <textarea id="project-summary" class="napkin-input" @bind="summary" maxlength="240"></textarea>
+                            <label for="read-only-field">Unavailable setting</label>
+                            <input id="read-only-field" class="napkin-input" value="Requires a saved project" disabled />
+                            <div class="sample-actions">
+                                <NapkinButton Type="submit" Primary="true">Review brief</NapkinButton>
+                                <NapkinTooltip>
+                                    <NapkinButton aria-describedby="help-tip" OnClick='() => formResult = "This is a local demo. Nothing is sent to a server-side store."'>Help</NapkinButton>
+                                    <span id="help-tip" class="napkin-tooltip-text" role="tooltip">All changes stay in this page's live demo session.</span>
+                                </NapkinTooltip>
+                            </div>
+                            <p id="form-result" class="@(hasError ? "napkin-error" : "")" role="@(hasError ? "alert" : "status")">@formResult</p>
+                        </form>
+                    }
+                    else
+                    {
+                        <NapkinPanel>
+                            <h3>Paper &amp; progress</h3>
+                            <label class="napkin-label" for="project-color">Ink color</label>
+                            <input id="project-color" class="napkin-input" type="color" @bind="color" />
+                            <p style="@($"color:{color}")">A little color goes a long way.</p>
+                            <label class="napkin-label" for="project-file">Choose a reference file (name only, no upload)</label>
+                            <InputFile id="project-file" class="napkin-input" OnChange="FileSelected" />
+                            <div class="sample-file-browser">
+                                <div class="napkin-toolbar" role="toolbar" aria-label="Reference file preview tools">
+                                    <span>Reference preview</span>
+                                    <NapkinButton Disabled="@(selectedFileName is null)" aria-expanded="@(showFileDetails ? "true" : "false")" OnClick="() => showFileDetails = !showFileDetails">@(showFileDetails ? "Hide details" : "Show details")</NapkinButton>
+                                </div>
+                                @if (selectedFileName is null)
+                                {
+                                    <p class="sample-file-empty" role="status">@fileName</p>
+                                }
+                                else
+                                {
+                                    <div class="sample-file-preview" role="group" aria-label="Selected file preview">
+                                        <svg class="sample-file-icon" viewBox="0 0 64 72" role="img" aria-label="@($"{fileExtension} reference file")">
+                                            <path d="M8 3 H40 L57 20 V68 H8 Z M40 3 V20 H57 M17 35 H48 M17 45 H48 M17 55 H39" fill="none" stroke="currentColor" stroke-width="2" />
+                                            <text x="32" y="31" text-anchor="middle" font-size="9" fill="currentColor">@fileExtension</text>
+                                        </svg>
+                                        <div>
+                                            <strong>@selectedFileName</strong>
+                                            @if (showFileDetails)
+                                            {
+                                                <dl><dt>File type</dt><dd>@(string.IsNullOrEmpty(fileExtension) ? "Unknown" : fileExtension)</dd><dt>Size</dt><dd>@fileSize.ToString("N0") bytes</dd></dl>
+                                            }
+                                            <p class="sample-file-disclaimer">Metadata only; file contents are not read or uploaded.</p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <label class="napkin-label" for="project-progress">Completion: @progress%</label>
+                            <input id="project-progress" type="range" min="0" max="100" step="5" @bind="progress" @bind:event="oninput" />
+                            <div class="napkin-range-ticks" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+                            <progress class="napkin-progress" value="@progress" max="100" aria-label="Project completion">@progress%</progress>
+                            <label class="napkin-label" for="project-confidence">Confidence: @confidence%</label>
+                            <input id="project-confidence" class="napkin-range-vertical" type="range" min="0" max="100" @bind="confidence" @bind:event="oninput" />
+                            <label for="locked-progress">Locked range</label><input id="locked-progress" type="range" value="35" disabled />
+                            <NapkinButton aria-pressed="@(busy ? "true" : "false")" OnClick="() => busy = !busy">@(busy ? "Stop preview" : "Preview indeterminate progress")</NapkinButton>
+                            @if (busy)
+                            {
+                                <progress class="napkin-progress" aria-label="Indeterminate preview"></progress>
+                                <p role="status">Animation preview only; no background work is running.</p>
+                            }
+                        </NapkinPanel>
+                    }
+                </ChildContent>
+            </NapkinTabs>
+        </section>
+    </Second>
+</NapkinSplitPane>
+<section id="notebook" @ref="notebook" class="sample-notebook" aria-labelledby="notebook-title">
+    <h2 id="notebook-title">A notebook in the margins</h2>
+    <NapkinTabs Items="notebookTabs" Label="Notebook editors">
+        <ChildContent Context="tab">
+            @if (tab == "plain")
+            {
+                <div @key="tab" class="napkin-editor" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Plain text notebook" spellcheck="true">A bright idea starts small. Write the next step here.</div>
+            }
+            else
+            {
+                <p>Select text, then choose a format. This intentionally small editor does not save content.</p>
+                <div class="napkin-toolbar" role="group" aria-label="Notebook formatting">
+                    <button class="napkin-button" type="button" aria-label="Bold" @onmousedown:preventDefault @onclick='() => Format("strong")'><strong>B</strong></button>
+                    <span class="napkin-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+                    <button class="napkin-button" type="button" aria-label="Italic" @onmousedown:preventDefault @onclick='() => Format("em")'><em>I</em></button>
+                    <button class="napkin-button" type="button" aria-label="Underline" @onmousedown:preventDefault @onclick='() => Format("u")'><u>U</u></button>
+                </div>
+                <div @key="tab" class="napkin-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Rich text notebook" spellcheck="true">
+                    <p>A <strong>bright</strong> idea starts small.</p><p>Make a note, then make it <em>better</em>.</p>
+                </div>
+            }
+        </ChildContent>
+    </NapkinTabs>
+</section>
+<NapkinDialog Title="Your project brief" @bind-Open="review">
+    <dl><dt>Project</dt><dd>@project</dd><dt>Reference</dt><dd>@reference</dd><dt>Category</dt><dd>@category</dd><dt>Material</dt><dd>@material</dd><dt>Copies</dt><dd>@copies</dd></dl>
+    <p>@summary</p>
+    <NapkinButton OnClick="() => review = false">Keep sketching</NapkinButton>
+</NapkinDialog>
+
+@code {
+    private readonly NapkinTabItem[] briefTabs = [new("details", "Project brief"), new("supplies", "Paper & progress"), new("publish", "Publish", Disabled: true)];
+    private readonly NapkinTabItem[] notebookTabs = [new("plain", "Plain text"), new("rich", "Rich text")];
+    private string idea = "Paper plane", project = "A small voyage", reference = "", category = "Prototype", material = "Recycled paper";
+    private string summary = "Fold, test, adjust the wings, and try again.", color = "#253b78", fileName = "No file selected.", formResult = "Enter a project name and reference to review the brief.";
+    private string? selectedFileName;
+    private string fileExtension = "";
+    private long fileSize;
+    private int copies = 3, progress = 45, confidence = 70, split = 28;
+    private bool attempted, hasError, review, busy, showFileDetails;
+    private ElementReference notebook;
+    private IJSObjectReference? module;
+    private IJSObjectReference? editor;
+    private Task? initialization;
+    private bool disposed;
+    private bool ReferenceValid => Regex.IsMatch(reference, "^[0-9]{3}-[0-9]{4}$");
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) initialization = InitializeEditor();
+        return initialization ?? Task.CompletedTask;
+    }
+    private async Task InitializeEditor()
+    {
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/NapkinLaf.Showcase/sampleNotebook.js");
+        if (!disposed) editor = await module.InvokeAsync<IJSObjectReference>("attach", notebook);
+    }
+    private void Submit()
+    {
+        attempted = true;
+        hasError = string.IsNullOrWhiteSpace(project) || !ReferenceValid || copies is < 1 or > 20;
+        formResult = hasError ? "Enter a project name, a reference like 123-4567, and 1 to 20 copies." : "Brief ready for review. Nothing has been saved.";
+        review = !hasError;
+    }
+    private void FileSelected(InputFileChangeEventArgs args)
+    {
+        if (args.FileCount == 0)
+        {
+            selectedFileName = null;
+            fileExtension = "";
+            fileSize = 0;
+            fileName = "No file selected.";
+            showFileDetails = false;
+            return;
+        }
+        selectedFileName = args.File.Name;
+        fileExtension = System.IO.Path.GetExtension(args.File.Name);
+        fileSize = args.File.Size;
+        fileName = $"Selected: {args.File.Name} ({args.File.Size:N0} bytes). Not uploaded.";
+        showFileDetails = true;
+    }
+    private async Task Format(string tag)
+    {
+        if (editor is not null) await editor.InvokeVoidAsync("format", tag);
+    }
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        try
+        {
+            if (initialization is not null) await initialization;
+            if (editor is not null)
+            {
+                await editor.InvokeVoidAsync("dispose");
+                await editor.DisposeAsync();
+            }
+            if (module is not null) await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+    }
+}

@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+@layout MainLayout
+
+<NapkinTheme Class="sample-shell">
+    <header class="sample-heading">
+        <a class="brand" href="">Napkin UI / Sample book</a>
+        <span>Small ideas, fully sketched out.</span>
+    </header>
+    <nav class="sample-navigation" aria-label="Sample pages">
+        <NavLink href="samples/swingset">SwingSet buttons</NavLink>
+        <NavLink href="samples/tables">SwingSet table</NavLink>
+        <NavLink href="samples/desktop">Blueprint desktop</NavLink>
+        <NavLink href="samples/forms">Forms &amp; notebook</NavLink>
+        <NavLink href="samples/studio">Paper studio</NavLink>
+        <NavLink href="samples/intellij">IntelliJ</NavLink>
+        <NavLink href="samples/netbeans">NetBeans</NavLink>
+        <a href="">Main demo</a>
+    </nav>
+    <main id="sample-content">@Body</main>
+    <footer class="sample-footer">Independent web interpretations, not pixel-perfect Java ports. State lasts until you leave the page or reload. No files are uploaded.</footer>
+</NapkinTheme>

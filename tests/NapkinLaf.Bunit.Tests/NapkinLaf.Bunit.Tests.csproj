@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="bunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <!-- Pin bUnit's transitive dependency to the patched version for GHSA-rqwp-67g9-2w53. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/NapkinLaf.Server/NapkinLaf.Server.csproj" />
+    <ProjectReference Include="../../src/NapkinLaf.Components/NapkinLaf.Components.csproj" />
+  </ItemGroup>
+</Project>

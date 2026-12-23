@@ -1,0 +1,18 @@
+@attribute [Stories("Napkin/Toggle button")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Pressed state">
+        <Template>
+            <StoryCanvas>
+                <button class="napkin-button" aria-pressed="@(pressed ? "true" : "false")" @onclick="() => pressed = !pressed">Highlight</button>
+                <button class="napkin-button" aria-pressed="false" disabled>Unavailable</button>
+                <p aria-live="polite">Highlight is @(pressed ? "on" : "off").</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool pressed;
+}

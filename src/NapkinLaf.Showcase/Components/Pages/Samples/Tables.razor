@@ -1,0 +1,220 @@
+@page "/samples/tables"
+@layout SampleLayout
+
+<PageTitle>SwingSet table - Napkin UI</PageTitle>
+
+<div class="sample-intro">
+    <h1>A table with a little personality</h1>
+    <p>Inspired by the original <a href="https://napkinlaf.sourceforge.net/NapkinTables.html">SwingSet table screenshot</a>:
+        compact controls above a paper grid, bright favorite-color cells, and selected rows.</p>
+</div>
+<section class="sample-java-window" aria-label="SwingSet table demonstration">
+    <div class="window-title"><span class="green-ink">SwingSet / Table demo</span><span aria-hidden="true">v [] x</span></div>
+    <div class="sample-table-settings">
+        <fieldset class="sample-group">
+            <legend>Display</legend>
+            <label class="sample-choice"><input type="checkbox" @bind="horizontal" /> Horizontal lines</label>
+            <label class="sample-choice"><input type="checkbox" @bind="vertical" /> Vertical lines</label>
+            <label for="row-height">Row spacing: @rowPadding px</label>
+            <input id="row-height" type="range" min="2" max="18" @bind="rowPadding" @bind:event="oninput" />
+        </fieldset>
+        <fieldset class="sample-group">
+            <legend>Selection &amp; filtering</legend>
+            <label class="napkin-label" for="selection-mode">Selection mode</label>
+            <select id="selection-mode" class="napkin-input" @bind="selectionMode" @bind:after="selected.Clear">
+                <option value="multiple">Multiple rows</option><option value="single">Single row</option>
+            </select>
+            <label class="napkin-label" for="people-filter">Find a person or movie</label>
+            <input id="people-filter" class="napkin-input" @bind="filter" @bind:event="oninput" placeholder="Try garden..." />
+        </fieldset>
+        <fieldset class="sample-group">
+            <legend>Columns</legend>
+            <label class="napkin-label" for="active-column">Selected column</label>
+            <select id="active-column" class="napkin-input" @bind="selectedColumn">
+                @foreach (var column in columns)
+                {
+                    <option>@column</option>
+                }
+            </select>
+            <div class="sample-actions">
+                <NapkinButton Disabled="@(Array.IndexOf(columns, selectedColumn) == 0)" OnClick="() => MoveColumn(-1)">Move column left</NapkinButton>
+                <NapkinButton Disabled="@(Array.IndexOf(columns, selectedColumn) == columns.Length - 1)" OnClick="() => MoveColumn(1)">Move column right</NapkinButton>
+            </div>
+            <label class="napkin-label" for="column-width">Selected column width: @columnWidth px</label>
+            <input id="column-width" type="range" min="90" max="340" step="10" @bind="columnWidth" @bind:event="oninput" />
+        </fieldset>
+        <fieldset class="sample-group">
+            <legend>Paper report</legend>
+            <label class="napkin-label" for="report-title">Header</label>
+            <input id="report-title" class="napkin-input" @bind="reportTitle" maxlength="80" />
+            <label class="napkin-label" for="report-footer">Footer</label>
+            <input id="report-footer" class="napkin-input" @bind="reportFooter" maxlength="80" />
+            <div class="sample-actions">
+                <NapkinButton OnClick="() => preview = true">Preview report</NapkinButton>
+                <NapkinMenu Label="More" SummaryClass="napkin-button">
+                    <NapkinMenuItem OnClick="Reset">Reset table</NapkinMenuItem>
+                    <hr class="napkin-menu-separator" />
+                    <NapkinMenuItem OnClick="selected.Clear" Disabled="@(selected.Count == 0)">Clear selection</NapkinMenuItem>
+                </NapkinMenu>
+            </div>
+        </fieldset>
+    </div>
+    <div class="napkin-scroll sample-table-scroll" tabindex="0" role="region" aria-label="Favorite things table">
+        <table class="@TableClass" style="@($"--row-pad: {rowPadding}px")">
+            <caption>Favorite things / @VisiblePeople.Count() people. Activate a sortable heading to sort.</caption>
+            <thead><tr>
+                <th scope="col">Pick</th>
+                @foreach (var column in columns)
+                {
+                    <th scope="col" style="@ColumnStyle(column)" aria-sort="@(IsSortable(column) ? SortState(column) : null)">
+                        @if (IsSortable(column))
+                        {
+                            <button class="sample-sort" type="button" @onclick="() => { selectedColumn = column; Sort(column); }">@column @(sortColumn == column ? descending ? "v" : "^" : "")</button>
+                        }
+                        else
+                        {
+                            <span>@column</span>
+                        }
+                    </th>
+                }
+            </tr></thead>
+            <tbody>
+                @foreach (var person in VisiblePeople)
+                {
+                    <tr @key="person.Name" aria-selected="@(selected.Contains(person.Name) ? "true" : "false")">
+                        <td><input type="checkbox" aria-label="@($"Select {person.Name}")" checked="@selected.Contains(person.Name)" @onchange="() => Toggle(person.Name)" /></td>
+                        @foreach (var column in columns)
+                        {
+                            @if (column == "Name")
+                            {
+                                <th scope="row" style="@ColumnStyle(column)">@person.Name</th>
+                            }
+                            else
+                            {
+                                <td style="@ColumnStyle(column)">
+                                @if (column == "Favorite color")
+                                {
+                                    <span class="sample-color-swatch" style="@($"background-color:{person.Color};color:{person.Ink}")">@person.ColorName</span>
+                                }
+                                else if (column == "Favorite movie")
+                                {
+                                    @person.Movie
+                                }
+                                else if (column == "Number")
+                                {
+                                    @person.Number
+                                }
+                                else if (column == "Favorite food")
+                                {
+                                    @person.Food
+                                }
+                                else
+                                {
+                                    <svg class="sample-table-sketch" viewBox="0 0 64 42" role="img" aria-label="@($"{person.Name}'s original paper sketch")">
+                                        <path d="M5 34 L32 5 L58 34 Z M5 34 L58 34 M32 5 L32 34" fill="none" stroke="@person.Color" stroke-width="3" />
+                                        <circle cx="32" cy="27" r="4" fill="@person.Color" />
+                                    </svg>
+                                }
+                                </td>
+                            }
+                        }
+                    </tr>
+                }
+                @if (!VisiblePeople.Any())
+                {
+                    <tr><td colspan="@(columns.Length + 1)">No matches. <button class="sample-sort" type="button" @onclick='() => filter = ""'>Clear the filter</button> to see everyone.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="sample-status" role="status">@selected.Count selected / @VisiblePeople.Count() visible / sorted by @sortColumn @(descending ? "descending" : "ascending")</div>
+</section>
+<NapkinDialog Title="Paper report preview" @bind-Open="preview">
+    <h3>Print preview</h3>
+    <p class="sample-report-header">@reportTitle</p>
+    <p>@(selected.Count == 0 ? "All visible people" : "Selected visible people only")</p>
+    <ul>
+        @foreach (var person in VisiblePeople.Where(p => selected.Count == 0 || selected.Contains(p.Name)))
+        {
+            <li>@person.Name / @person.Movie / @person.Food</li>
+        }
+    </ul>
+    <footer class="sample-report-footer">@reportFooter</footer>
+    <NapkinButton OnClick="() => preview = false">Close preview</NapkinButton>
+</NapkinDialog>
+
+@code {
+    private sealed record Person(string Name, string ColorName, string Color, string Ink, string Movie, int Number, string Food);
+    private readonly Person[] people =
+    [
+        new("Alex Reed", "Green", "#46e52c", "#111", "The Secret Garden", 44, "Watermelon"),
+        new("Morgan Lane", "Blue", "#253bce", "#fff", "A Trip to the Moon", 3, "Grapes"),
+        new("Robin West", "Black", "#171715", "#fff", "The General", 27, "Broccoli"),
+        new("Casey Brook", "Red", "#e92721", "#fff", "Paper Planes", 15, "Strawberries"),
+        new("Sam Winter", "Blue", "#253bce", "#fff", "The Red Balloon", 13, "Peaches"),
+        new("Jamie Finch", "Yellow", "#fff324", "#111", "Modern Times", 23, "Pears"),
+        new("Taylor Moss", "Forest", "#175b2f", "#fff", "My Neighbor Totoro", 8, "Asparagus"),
+        new("Drew Vale", "Violet", "#e79cee", "#111", "The Kid", 2, "Raspberries")
+    ];
+    private static readonly string[] initialColumns = ["Name", "Favorite color", "Favorite movie", "Number", "Favorite food", "Sketch"];
+    private readonly string[] columns = (string[])initialColumns.Clone();
+    private readonly HashSet<string> selected = [];
+    private string filter = "", selectionMode = "multiple", sortColumn = "Name", selectedColumn = "Name", reportTitle = "Favorite things", reportFooter = "Made with pencil and patience.";
+    private bool horizontal = true, vertical = true, descending, preview;
+    private int rowPadding = 7;
+    private readonly Dictionary<string, int> columnWidths = [];
+    private int columnWidth { get => columnWidths.GetValueOrDefault(selectedColumn, 170); set => columnWidths[selectedColumn] = value; }
+    private string? ColumnStyle(string column) => columnWidths.TryGetValue(column, out var width) ? $"width:{width}px;min-width:{width}px" : null;
+    private string TableClass => $"napkin-table sample-data-table {(horizontal ? "" : "sample-no-horizontal")} {(vertical ? "" : "sample-no-vertical")}";
+    private IEnumerable<Person> VisiblePeople
+    {
+        get
+        {
+            var matches = people.Where(p => $"{p.Name} {p.Movie}".Contains(filter, StringComparison.OrdinalIgnoreCase));
+            if (sortColumn == "Number") return descending ? matches.OrderByDescending(p => p.Number) : matches.OrderBy(p => p.Number);
+            Func<Person, string> key = sortColumn switch
+            {
+                "Favorite color" => p => p.ColorName,
+                "Favorite movie" => p => p.Movie,
+                "Favorite food" => p => p.Food,
+                _ => p => p.Name
+            };
+            return descending ? matches.OrderByDescending(key, StringComparer.Ordinal) : matches.OrderBy(key, StringComparer.Ordinal);
+        }
+    }
+    private string SortState(string column) => sortColumn == column ? descending ? "descending" : "ascending" : "none";
+    private static bool IsSortable(string column) => column != "Sketch";
+    private void MoveColumn(int direction)
+    {
+        var index = Array.IndexOf(columns, selectedColumn);
+        var target = index + direction;
+        if (target < 0 || target >= columns.Length) return;
+        (columns[index], columns[target]) = (columns[target], columns[index]);
+    }
+    private void Sort(string column)
+    {
+        descending = sortColumn == column && !descending;
+        sortColumn = column;
+    }
+    private void Toggle(string name)
+    {
+        if (selected.Remove(name)) return;
+        if (selectionMode == "single") selected.Clear();
+        selected.Add(name);
+    }
+    private void Reset()
+    {
+        Array.Copy(initialColumns, columns, columns.Length);
+        selected.Clear();
+        filter = "";
+        selectionMode = "multiple";
+        sortColumn = "Name";
+        selectedColumn = "Name";
+        reportTitle = "Favorite things";
+        reportFooter = "Made with pencil and patience.";
+        descending = false;
+        horizontal = vertical = true;
+        rowPadding = 7;
+        columnWidths.Clear();
+    }
+}

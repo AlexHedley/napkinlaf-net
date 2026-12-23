@@ -1,0 +1,26 @@
+@attribute [Stories("Napkin/Color chooser")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Pick a color">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-color">Ink color</label>
+                <input id="story-color" class="napkin-input" type="color" @bind="color" @bind:event="oninput" />
+                <p aria-live="polite">Color: @color</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-color-disabled">Ink color</label>
+                <input id="story-color-disabled" class="napkin-input" type="color" value="#253b78" disabled />
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string color = "#253b78";
+}

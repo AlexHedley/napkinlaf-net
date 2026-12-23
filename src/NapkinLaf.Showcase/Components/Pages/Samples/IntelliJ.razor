@@ -1,0 +1,217 @@
+@page "/samples/intellij"
+@layout SampleLayout
+
+<PageTitle>IDE workspace - Napkin UI</PageTitle>
+
+<div class="sample-intro">
+    <h1>An IntelliJ-inspired workspace</h1>
+    <p>Inspired by the original Napkin look and feel in IntelliJ IDEA: project and structure panes, a code editor, build targets, and a bottom tool window. Build and run are simulated.</p>
+</div>
+
+<section class="sample-java-window sample-ide" aria-label="Java IDE workspace">
+    <div class="window-title"><span>Paper Garden - @activeFile</span><span aria-hidden="true">v [] x</span></div>
+    <nav class="napkin-menu-bar" aria-label="IDE menu">
+        <NapkinMenu Label="File">
+            <NapkinMenuItem OnClick="ResetFiles">Reset sample files</NapkinMenuItem>
+        </NapkinMenu>
+        <NapkinMenu Label="Build">
+            <NapkinMenuItem OnClick="BuildProject">Build project</NapkinMenuItem>
+        </NapkinMenu>
+        <NapkinMenu Label="Analyze">
+            <NapkinMenuItem OnClick="ShowTodos">Show sample TODOs</NapkinMenuItem>
+        </NapkinMenu>
+        <NapkinMenu Label="Run">
+            <NapkinMenuItem OnClick="RunProject">Run PaperGarden</NapkinMenuItem>
+        </NapkinMenu>
+    </nav>
+    <div class="napkin-toolbar sample-ide-toolbar" role="toolbar" aria-label="IDE actions">
+        <span class="sample-ide-project-name">Paper Garden</span>
+        <span class="napkin-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+        <NapkinButton OnClick="BuildProject">Build project</NapkinButton>
+        <NapkinButton OnClick="RunProject">Run PaperGarden</NapkinButton>
+        <button class="napkin-button" type="button" aria-pressed="@(showOutput ? "true" : "false")" @onclick="() => showOutput = !showOutput">Tool window</button>
+    </div>
+    <NapkinSplitPane FirstLabel="Project explorer" SecondLabel="Code editor and tools" DividerLabel="Project explorer width" @bind-Position="split">
+        <First>
+            <div class="sample-ide-project-pane">
+                <nav class="sample-ide-tool-stripe" aria-label="Project pane views">
+                    <button type="button" aria-pressed="@(projectPane == "project" ? "true" : "false")" @onclick='() => projectPane = "project"'>Project</button>
+                    <button type="button" aria-pressed="@(projectPane == "structure" ? "true" : "false")" @onclick='() => projectPane = "structure"'>Structure</button>
+                </nav>
+                <div class="sample-ide-project-content">
+                    @if (projectPane == "project")
+                    {
+                        <h2 class="sample-ide-heading">Project</h2>
+                        <nav aria-label="Java project files">
+                            <ul class="napkin-tree sample-ide-tree">
+                                <li><details open><summary>paper-garden</summary><ul>
+                                    <li><details open><summary>src</summary><ul>
+                                        <li><details open><summary>garden</summary><ul>
+                                            <li><button type="button" aria-current="@(activeFile == "PaperGarden.java" ? "page" : null)" @onclick='() => SelectFile("PaperGarden.java")'>PaperGarden.java</button></li>
+                                            <li><button type="button" aria-current="@(activeFile == "Flower.java" ? "page" : null)" @onclick='() => SelectFile("Flower.java")'>Flower.java</button></li>
+                                        </ul></details></li>
+                                    </ul></details></li>
+                                    <li><button type="button" aria-current="@(activeFile == "README.md" ? "page" : null)" @onclick='() => SelectFile("README.md")'>README.md</button></li>
+                                </ul></details></li>
+                            </ul>
+                        </nav>
+                    }
+                    else
+                    {
+                        <section aria-label="File structure">
+                            <h2 class="sample-ide-heading">Structure</h2>
+                            <p>@activeFile</p>
+                            <ul>
+                                @if (activeFile == "PaperGarden.java")
+                                {
+                                    <li>PaperGarden</li><li>main(String[] args)</li>
+                                }
+                                else if (activeFile == "Flower.java")
+                                {
+                                    <li>Flower</li><li>name()</li>
+                                }
+                                else
+                                {
+                                    <li>Paper Garden</li>
+                                }
+                            </ul>
+                            <p class="sample-ide-hint">Sample outline; not parsed from edits.</p>
+                        </section>
+                    }
+                </div>
+            </div>
+        </First>
+        <Second>
+            <div class="sample-ide-workspace">
+                <NapkinTabs Items="fileTabs" Label="Open files" @bind-ActiveKey="activeFile">
+                    <ChildContent Context="file">
+                        <div class="sample-ide-breadcrumb">paper-garden / @(file == "README.md" ? file : $"src / garden / {file}")</div>
+                        <label class="napkin-label" for="ide-source">Editing @file</label>
+                        <textarea id="ide-source" class="sample-ide-source napkin-scroll" spellcheck="false"
+                                  value="@buffers[file]" @oninput="args => UpdateBuffer(file, args)"></textarea>
+                    </ChildContent>
+                </NapkinTabs>
+                <aside class="sample-ide-targets" aria-label="Build targets">
+                    <h2 class="sample-ide-heading">Ant Build</h2>
+                    <details open><summary>Paper Garden</summary>
+                        <ul>
+                            <li><button type="button" @onclick="BuildProject">build</button></li>
+                            <li><button type="button" @onclick="RunProject">run</button></li>
+                        </ul>
+                    </details>
+                    <p class="sample-ide-hint">Simulated targets</p>
+                </aside>
+                <nav class="sample-ide-tool-stripe sample-ide-tool-stripe-right" aria-label="Tool window shortcuts">
+                    <button type="button" @onclick="BuildProject">Build</button>
+                    <button type="button" @onclick="RunProject">Run</button>
+                    <button type="button" @onclick="ShowTodos">TODO</button>
+                </nav>
+            </div>
+        </Second>
+    </NapkinSplitPane>
+    @if (showOutput)
+    {
+        <section class="sample-ide-output" aria-label="IDE tool window">
+            <NapkinTabs Items="toolTabs" Label="Tool windows" @bind-ActiveKey="toolTab">
+                <ChildContent Context="tool">
+                    @if (tool == "build")
+                    {
+                        <div role="log" aria-label="Build output" class="napkin-scroll">@buildOutput</div>
+                    }
+                    else if (tool == "run")
+                    {
+                        <div role="log" aria-label="Run output" class="napkin-scroll">@runOutput</div>
+                    }
+                    else
+                    {
+                        <div aria-label="Sample TODOs">PaperGarden.java: Add more flowers to the garden. (Sample item, not an inspection.)</div>
+                    }
+                </ChildContent>
+            </NapkinTabs>
+        </section>
+    }
+    <WorkspaceStatusBar Workspace="Paper Garden" Status="@status" Detail="@($"Java / UTF-8 / {activeFile}")" />
+</section>
+
+@code {
+    private readonly NapkinTabItem[] fileTabs = [new("PaperGarden.java", "PaperGarden.java"), new("Flower.java", "Flower.java"), new("README.md", "README.md")];
+    private readonly NapkinTabItem[] toolTabs = [new("build", "Build"), new("run", "Run"), new("todo", "TODO")];
+    private readonly Dictionary<string, string> buffers = CreateBuffers();
+    private string activeFile = "PaperGarden.java", toolTab = "build";
+    private string status = "Project ready. Changes stay in this page.";
+    private string buildOutput = "Build output will appear here.";
+    private string runOutput = "Run output will appear here.";
+    private int split = 25;
+    private bool showOutput = true;
+    private string projectPane = "project";
+
+    private static Dictionary<string, string> CreateBuffers() => new()
+    {
+        ["PaperGarden.java"] = """
+            package garden;
+
+            public class PaperGarden {
+                public static void main(String[] args) {
+                    Flower flower = new Flower("Daisy");
+                    System.out.println("Hello, " + flower.name() + "!");
+                }
+            }
+            """,
+        ["Flower.java"] = """
+            package garden;
+
+            public record Flower(String name) {
+            }
+            """,
+        ["README.md"] = """
+            # Paper Garden
+
+            A tiny Java project for a hand-drawn workspace.
+            Edit the files and try the simulated build and run actions.
+            """
+    };
+
+    private void SelectFile(string file) => activeFile = file;
+
+    private void UpdateBuffer(string file, ChangeEventArgs args)
+    {
+        buffers[file] = args.Value?.ToString() ?? "";
+    }
+
+    private void BuildProject()
+    {
+        buildOutput = "Simulated build complete. No Java compiler was run.";
+        toolTab = "build";
+        showOutput = true;
+        status = "Build simulation complete.";
+    }
+
+    private void RunProject()
+    {
+        runOutput = "Simulated output: Hello, Daisy!\nNo code was executed.";
+        toolTab = "run";
+        showOutput = true;
+        status = "Run simulation complete.";
+    }
+
+    private void ShowTodos()
+    {
+        toolTab = "todo";
+        showOutput = true;
+        status = "Showing sample TODOs.";
+    }
+
+    private void ResetFiles()
+    {
+        foreach (var (file, content) in CreateBuffers())
+        {
+            buffers[file] = content;
+        }
+        activeFile = "PaperGarden.java";
+        buildOutput = "Build output will appear here.";
+        runOutput = "Run output will appear here.";
+        toolTab = "build";
+        showOutput = true;
+        status = "Sample files reset.";
+    }
+}

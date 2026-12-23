@@ -1,0 +1,36 @@
+@attribute [Stories("Napkin/Internal frame")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Window controls">
+        <Template>
+            <StoryCanvas>
+                <section class="napkin-desktop" aria-label="Workspace">
+                    @if (visible)
+                    {
+                        <article class="napkin-window @(maximized ? "maximized" : "")" aria-labelledby="story-window-title">
+                            <header class="napkin-window-titlebar">
+                                <strong id="story-window-title">Untitled sketch</strong>
+                                <div class="napkin-window-controls" role="group" aria-label="Window controls">
+                                    <button class="napkin-button" aria-label="Minimize window" @onclick="() => visible = false">−</button>
+                                    <button class="napkin-button" aria-label="@(maximized ? "Restore window" : "Maximize window")" @onclick="() => maximized = !maximized">□</button>
+                                    <button class="napkin-button" aria-label="Close window" @onclick="() => visible = false">×</button>
+                                </div>
+                            </header>
+                            <div class="napkin-window-content"><p>Your idea goes here.</p></div>
+                        </article>
+                    }
+                    else
+                    {
+                        <button class="napkin-button" @onclick="() => visible = true">Restore Untitled sketch</button>
+                    }
+                </section>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool visible = true;
+    private bool maximized;
+}

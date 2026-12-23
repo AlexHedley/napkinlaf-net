@@ -1,0 +1,63 @@
+@inherits NapkinInteractiveComponent
+
+<div @ref="Host" class="napkin-tabs">
+    <div class="napkin-tab-list" role="tablist" aria-label="@Label">
+        @foreach (var item in Items)
+        {
+            <button @key="item.Key" id="@TabId(item)" class="napkin-tab" type="button" role="tab"
+                    aria-selected="@(SelectedKey == item.Key ? "true" : "false")"
+                    aria-controls="@PanelId" tabindex="@(SelectedKey == item.Key ? 0 : -1)"
+                    disabled="@item.Disabled" @onclick="() => SelectAsync(item.Key)">
+                @item.Label
+            </button>
+        }
+    </div>
+    @if (SelectedKey is { } key)
+    {
+        <section id="@PanelId" class="napkin-tab-panel" role="tabpanel"
+                 aria-labelledby="@TabId(Items.First(item => item.Key == key))" tabindex="0">
+            @ChildContent?.Invoke(key)
+        </section>
+    }
+</div>
+
+@code {
+    private readonly string id = $"napkin-tabs-{Guid.NewGuid():N}";
+    private string? internalKey;
+    /// <summary>The tabs to display; keys must be non-empty and unique.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<NapkinTabItem> Items { get; set; } = [];
+    /// <summary>The non-empty accessible label for the tab list.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>The key of the selected tab, or <see langword="null"/> to use the internal selection.</summary>
+    [Parameter] public string? ActiveKey { get; set; }
+    /// <summary>Invoked when a tab is selected.</summary>
+    [Parameter] public EventCallback<string> ActiveKeyChanged { get; set; }
+    /// <summary>Content template rendered for the selected tab key.</summary>
+    [Parameter] public RenderFragment<string>? ChildContent { get; set; }
+    private string PanelId => $"{id}-panel";
+    private string? SelectedKey => Items.FirstOrDefault(item => item.Key == (ActiveKey ?? internalKey) && !item.Disabled)?.Key
+        ?? Items.FirstOrDefault(item => !item.Disabled)?.Key;
+    protected override string ControllerName => "tabs";
+
+    protected override void OnParametersSet()
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(Label);
+        ArgumentNullException.ThrowIfNull(Items);
+        if (Items.Any(item => string.IsNullOrWhiteSpace(item.Key) || string.IsNullOrWhiteSpace(item.Label))
+            || Items.Select(item => item.Key).Distinct(StringComparer.Ordinal).Count() != Items.Count)
+        {
+            throw new ArgumentException("Tabs require nonempty, unique keys and nonempty labels.", nameof(Items));
+        }
+    }
+
+    private string TabId(NapkinTabItem item) => $"{id}-{Items.ToList().IndexOf(item)}";
+
+    private async Task SelectAsync(string key)
+    {
+        if (Items.Any(item => item.Key == key && !item.Disabled))
+        {
+            internalKey = key;
+            await ActiveKeyChanged.InvokeAsync(key);
+        }
+    }
+}

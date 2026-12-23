@@ -1,0 +1,30 @@
+@attribute [Stories("Napkin/Split pane")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Resizable panes">
+        <Template>
+            <StoryCanvas>
+                <NapkinSplitPane @bind-Position="split" FirstLabel="Ideas" SecondLabel="Selected idea">
+                    <First><h3>Ideas</h3><p>Paper plane</p><p>Tiny garden</p></First>
+                    <Second><h3>Selected idea</h3><p>A paper plane for the windowsill.</p></Second>
+                </NapkinSplitPane>
+                <p aria-live="polite">Position: @split%</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled divider">
+        <Template>
+            <StoryCanvas>
+                <NapkinSplitPane Disabled="true">
+                    <First><p>Read-only layout</p></First>
+                    <Second><p>Divider unavailable</p></Second>
+                </NapkinSplitPane>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private int split = 45;
+}

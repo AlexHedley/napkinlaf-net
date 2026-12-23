@@ -1,0 +1,61 @@
+@attribute [Stories("Napkin/Range")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Progress">
+        <Template>
+            <StoryCanvas>
+                <label for="story-progress">How's it coming along? @progress%</label>
+                <input id="story-progress" type="range" min="0" max="100" step="5" @bind="progress" @bind:event="oninput" />
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label for="story-disabled-range">Progress unavailable</label>
+                <input id="story-disabled-range" type="range" value="40" disabled />
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Vertical">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-vertical">Vertical progress: @vertical%</label>
+                <input id="story-vertical" class="napkin-range-vertical" type="range" min="0" max="100" step="5" @bind="vertical" @bind:event="oninput" />
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Tick marks">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-ticks">Progress: @ticks%</label>
+                <input id="story-ticks" type="range" min="0" max="100" step="5" list="story-tick-values" @bind="ticks" @bind:event="oninput" />
+                <datalist id="story-tick-values"><option value="0" /><option value="25" /><option value="50" /><option value="75" /><option value="100" /></datalist>
+                <div class="napkin-range-ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+                <p>Major marks every 25; smaller steps snap every 5.</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Vertical tick marks">
+        <Template>
+            <StoryCanvas>
+                <div class="napkin-range-demo">
+                    <label class="napkin-label" for="story-vertical-ticks">Confidence: @verticalTicks%</label>
+                    <input id="story-vertical-ticks" class="napkin-range-vertical" type="range" min="0" max="100" step="10" list="story-vertical-values" @bind="verticalTicks" @bind:event="oninput" />
+                    <datalist id="story-vertical-values"><option value="0" /><option value="25" /><option value="50" /><option value="75" /><option value="100" /></datalist>
+                    <span class="napkin-range-vertical-ends" aria-hidden="true"><span>100</span><span>0</span></span>
+                </div>
+                <label class="napkin-label" for="story-disabled-vertical">Unavailable</label>
+                <input id="story-disabled-vertical" class="napkin-range-vertical" type="range" min="0" max="100" value="60" disabled />
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private int progress = 65;
+    private int vertical = 50;
+    private int ticks = 50;
+    private int verticalTicks = 70;
+}

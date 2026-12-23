@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NapkinLaf.Components/NapkinLaf.Components.csproj" />
+    <Project Path="src/NapkinLaf.Showcase/NapkinLaf.Showcase.csproj" />
+    <Project Path="src/NapkinLaf.Stories/NapkinLaf.Stories.csproj" />
+    <Project Path="src/NapkinLaf.Wasm/NapkinLaf.Wasm.csproj" />
+    <Project Path="src/NapkinLaf.Server/NapkinLaf.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NapkinLaf.Bunit.Tests/NapkinLaf.Bunit.Tests.csproj" />
+    <Project Path="tests/NapkinLaf.Components.Tests/NapkinLaf.Components.Tests.csproj" />
+  </Folder>
+</Solution>

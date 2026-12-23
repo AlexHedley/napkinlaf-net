@@ -1,0 +1,13 @@
+@attribute [Stories("Napkin/Label")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Field label">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-label-input">Your name</label>
+                <input id="story-label-input" class="napkin-input" autocomplete="name" />
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>

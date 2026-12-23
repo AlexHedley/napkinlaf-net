@@ -1,0 +1,85 @@
+@attribute [Stories("Napkin/Progress bar")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Determinate">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-bar">Sketching: @progress%</label>
+                <progress id="story-bar" class="napkin-progress" max="100" value="@progress">@progress%</progress>
+                <button class="napkin-button" @onclick="AdvanceProgress">Make progress</button>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Indeterminate">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-loading">Loading ideas</label>
+                <progress id="story-loading" class="napkin-progress">Loading</progress>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Loading workflow">
+        <Template>
+            <StoryCanvas>
+                <div class="napkin-progress-actions">
+                    <button class="napkin-button" type="button" disabled="@loading" @onclick="Start">Start loading</button>
+                    <button class="napkin-button" type="button" disabled="@(!loading)" @onclick="Stop">Stop loading</button>
+                </div>
+                <label class="napkin-label" for="story-load-progress">Loading notes: @loaded%</label>
+                <progress id="story-load-progress" class="napkin-progress" max="100" value="@loaded">@loaded%</progress>
+                <div class="napkin-progress-copy napkin-scroll" role="region" aria-label="Loaded sample text" tabindex="0">
+                    @foreach (var line in loadedLines.Take(loaded * loadedLines.Length / 100))
+                    {
+                        <p>@line</p>
+                    }
+                </div>
+                <p role="status" aria-live="polite">@loadingMessage</p>
+                @if (loading)
+                {
+                    <button class="napkin-button" type="button" @onclick="Advance">Load next section</button>
+                }
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private int progress = 30;
+    private void AdvanceProgress() => progress = Math.Min(100, progress + 10);
+    private int loaded;
+    private bool loading;
+    private string loadingMessage = "Ready to load the sample notes.";
+    private readonly string[] loadedLines =
+    [
+        "A pencil line begins the first idea.",
+        "Fold the paper gently and check the shape.",
+        "Turn the page; leave room for a different answer.",
+        "Small revisions bring the sketch into focus.",
+        "The last note is ready when you are."
+    ];
+    private void Start()
+    {
+        loaded = 0;
+        loading = true;
+        loadingMessage = "Loading has started. Advance a section or stop.";
+    }
+    private void Advance()
+    {
+        loaded = Math.Min(100, loaded + 20);
+        if (loaded == 100)
+        {
+            loading = false;
+            loadingMessage = "All sample notes are loaded.";
+        }
+        else
+        {
+            loadingMessage = $"Loaded {loaded} percent.";
+        }
+    }
+    private void Stop()
+    {
+        loading = false;
+        loadingMessage = $"Loading stopped at {loaded} percent.";
+    }
+}

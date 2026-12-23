@@ -1,0 +1,29 @@
+@attribute [Stories("Napkin/Panel")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Paper panel">
+        <Template>
+            <StoryCanvas>
+                <NapkinPanel aria-label="Notes">
+                    <h2>Notes</h2>
+                    <p>A little space for ideas.</p>
+                </NapkinPanel>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Group">
+        <Template>
+            <StoryCanvas>
+                <fieldset class="napkin-panel">
+                    <legend>Preferences</legend>
+                    <label><input type="checkbox" @bind="sketch" /> Sketch first</label>
+                </fieldset>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool sketch = true;
+}

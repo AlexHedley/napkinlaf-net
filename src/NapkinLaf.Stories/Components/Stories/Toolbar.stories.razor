@@ -1,0 +1,23 @@
+@attribute [Stories("Napkin/Toolbar")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Tools">
+        <Template>
+            <StoryCanvas>
+                <div class="napkin-toolbar" role="group" aria-label="Sketch tools">
+                    <button class="napkin-button" @onclick='() => tool = "Pen"'>Pen</button>
+                    <button class="napkin-button" @onclick='() => tool = "Pencil"'>Pencil</button>
+                    <span class="napkin-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+                    <button class="napkin-button" @onclick='() => tool = "Eraser"'>Eraser</button>
+                    <button class="napkin-button" disabled>Save</button>
+                </div>
+                <p aria-live="polite">Selected tool: @tool</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string tool = "Pen";
+}

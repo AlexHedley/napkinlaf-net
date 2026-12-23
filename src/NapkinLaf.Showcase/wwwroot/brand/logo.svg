@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 132">
+  <title>Napkin UI for Blazor</title>
+  <desc>A sketchy paper icon and the Napkin UI wordmark.</desc>
+  <g transform="translate(9 7) scale(.9)">
+    <path d="M25 14 92 12 111 33 109 111 30 114 19 105 20 24Z" fill="#f5f3ed" stroke="#171715" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m91 13 1 21 18-1" fill="#faf080" stroke="#171715" stroke-width="3" stroke-linejoin="round"/>
+    <path d="m39 67 15 15 34-39" fill="none" stroke="#238a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m42 98 45-1" fill="none" stroke="#253b78" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g fill="#171715" font-family="'Patrick Hand', 'Comic Sans MS', cursive">
+    <text x="128" y="71" font-size="54">Napkin UI</text>
+    <text x="131" y="104" fill="#56544e" font-size="24">A sketchy little theme for Blazor</text>
+  </g>
+  <path d="m133 78 203-2" stroke="#b72722" stroke-width="2" stroke-linecap="round"/>
+</svg>

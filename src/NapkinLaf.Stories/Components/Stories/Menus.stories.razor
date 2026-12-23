@@ -1,0 +1,68 @@
+@attribute [Stories("Napkin/Menus")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Menu bar">
+        <Template>
+            <StoryCanvas>
+                <nav class="napkin-menu-bar" aria-label="Sketch actions">
+                    <NapkinMenu Label="File">
+                        <NapkinMenuItem OnClick='() => action = "New sketch"'>New sketch</NapkinMenuItem>
+                        <NapkinMenuItem OnClick='() => action = "Open sketch"'>Open…</NapkinMenuItem>
+                        <hr class="napkin-menu-separator" />
+                        <NapkinMenuItem Disabled="true">Save (unavailable)</NapkinMenuItem>
+                    </NapkinMenu>
+                    <NapkinMenu Label="Edit">
+                        <NapkinMenuItem OnClick='() => action = "Undo"'>Undo</NapkinMenuItem>
+                        <NapkinMenu Label="Insert">
+                            <NapkinMenuItem OnClick='() => action = "Insert note"'>Note</NapkinMenuItem>
+                        </NapkinMenu>
+                    </NapkinMenu>
+                    <NapkinMenu Label="View">
+                        <label class="napkin-menu-check"><input type="checkbox" @bind="showGrid" /> Show grid</label>
+                        <InputRadioGroup @bind-Value="zoom" Name="zoom">
+                            <label class="napkin-menu-check"><InputRadio Value="@("100")" /> 100%</label>
+                            <label class="napkin-menu-check"><InputRadio Value="@("150")" /> 150%</label>
+                        </InputRadioGroup>
+                    </NapkinMenu>
+                </nav>
+                <p aria-live="polite">@action · Grid @(showGrid ? "on" : "off") · Zoom @zoom%</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Popup menu">
+        <Template>
+            <StoryCanvas>
+                <NapkinMenu Label="More actions" SummaryClass="napkin-button">
+                    <NapkinMenuItem OnClick='() => action = "Duplicate"'>Duplicate</NapkinMenuItem>
+                    <NapkinMenuItem OnClick='() => action = "Share"'>Share</NapkinMenuItem>
+                    <hr class="napkin-menu-separator" />
+                    <NapkinMenuItem OnClick='() => action = "Delete"'>Delete</NapkinMenuItem>
+                </NapkinMenu>
+                <p aria-live="polite">Last action: @action</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Remove one instance">
+        <Template>
+            <StoryCanvas>
+                <NapkinButton OnClick="() => showTemporary = !showTemporary">Toggle temporary menu</NapkinButton>
+                @if (showTemporary)
+                {
+                    <NapkinMenu Label="Temporary"><NapkinMenuItem>Temporary action</NapkinMenuItem></NapkinMenu>
+                }
+                <NapkinMenu Label="Persistent">
+                    <NapkinMenuItem OnClick='() => action = "Still working"'>Try action</NapkinMenuItem>
+                </NapkinMenu>
+                <p aria-live="polite">@action</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string action = "Choose an action";
+    private bool showGrid = true;
+    private string zoom = "100";
+    private bool showTemporary = true;
+}

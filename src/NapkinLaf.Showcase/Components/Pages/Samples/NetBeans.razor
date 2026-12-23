@@ -1,0 +1,231 @@
+@page "/samples/netbeans"
+@layout SampleLayout
+
+<PageTitle>NetBeans-inspired workspace - Napkin UI</PageTitle>
+
+<div class="sample-intro">
+    <h1>A NetBeans-inspired workspace</h1>
+    <p>A paper interpretation of the original NetBeans collaboration and options screenshots. Everything here is local sample data; no collaboration service is connected.</p>
+</div>
+<section class="sample-java-window sample-netbeans" aria-label="NetBeans-inspired workspace">
+    <div class="window-title sample-netbeans-title"><span>Paper Garden - Java workspace</span><span aria-hidden="true">_ [] x</span></div>
+    <nav class="napkin-menu-bar" aria-label="NetBeans workspace menu">
+        <NapkinMenu Label="File"><NapkinMenuItem OnClick="ResetSample">Reset sample</NapkinMenuItem></NapkinMenu>
+        <NapkinMenu Label="Build"><NapkinMenuItem OnClick="BuildProject">Build project</NapkinMenuItem></NapkinMenu>
+        <NapkinMenu Label="Tools"><NapkinMenuItem OnClick="OpenOptions">Options...</NapkinMenuItem></NapkinMenu>
+    </nav>
+    <div class="napkin-toolbar sample-ide-toolbar" role="toolbar" aria-label="NetBeans workspace actions">
+        <NapkinButton OnClick='() => workspaceTab = "collaboration"'>Collaboration</NapkinButton>
+        <NapkinButton OnClick='() => workspaceTab = "editor"'>Editor</NapkinButton>
+        <span class="napkin-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+        <NapkinButton OnClick="BuildProject">Build project</NapkinButton>
+        <NapkinButton OnClick="OpenOptions">Options</NapkinButton>
+        <span class="sample-netbeans-memory" aria-label="Sample memory meter">42.2 / 45.0 MB</span>
+    </div>
+    <div class="sample-netbeans-body">
+        <aside class="sample-netbeans-panel" aria-label="Project navigator">
+            <h2>Projects</h2>
+            <ul class="napkin-tree sample-ide-tree"><li><details open><summary>paper-garden</summary><ul>
+                <li><details open><summary>src</summary><ul>
+                    <li><button type="button" @onclick='() => workspaceTab = "editor"'>PaperGarden.java</button></li>
+                </ul></details></li>
+            </ul></details></li></ul>
+            <h2>Participants</h2>
+            <p class="sample-netbeans-presence"><span aria-hidden="true">●</span> You / local demo</p>
+            <ul class="sample-netbeans-participants" aria-label="Sample participants">
+                <li><span aria-hidden="true">●</span> Sketch partner <span>Active</span></li>
+                <li><span aria-hidden="true">○</span> Paper team <span>Invited</span></li>
+            </ul>
+        </aside>
+        <div class="sample-netbeans-main">
+            <NapkinTabs Items="workspaceTabs" Label="Workspace views" @bind-ActiveKey="workspaceTab">
+                <ChildContent Context="tab">
+                    @if (tab == "collaboration")
+                    {
+                        <section class="sample-netbeans-share" aria-label="Shared files">
+                            <strong>Shared files</strong>
+                            <p>No files shared. This is a local demonstration.</p>
+                        </section>
+                        <section class="sample-netbeans-conversation" aria-label="Sample conversation">
+                            <p><time datetime="2006-03-12T05:11">05:11</time> <strong>Sketch partner:</strong> Let's leave room for another idea.</p>
+                            @foreach (var note in notes)
+                            {
+                                <p><time datetime="2006-03-12T05:12">05:12</time> <strong>Local note:</strong> @note</p>
+                            }
+                            <label class="napkin-label" for="netbeans-note">Add a local note</label>
+                            <input id="netbeans-note" class="napkin-input" @bind="draftNote" />
+                            <NapkinButton OnClick="AddNote">Add note</NapkinButton>
+                        </section>
+                    }
+                    else
+                    {
+                        <label class="napkin-label" for="netbeans-source">Editing PaperGarden.java</label>
+                        <textarea id="netbeans-source" class="sample-ide-source" spellcheck="false"
+                                  wrap="@(wrapLines ? "soft" : "off")" style="@($"font-size:{fontSize}px;color:{EditorInkColor}")" @bind="source" @bind:event="oninput"></textarea>
+                    }
+                </ChildContent>
+            </NapkinTabs>
+        </div>
+        <aside class="sample-netbeans-panel" aria-label="Collaboration sessions">
+            <h2>Collaboration Sessions</h2>
+            <p class="sample-netbeans-presence"><span aria-hidden="true">○</span> Offline / no service connected</p>
+            <ul class="napkin-tree"><li><details open><summary>Contacts</summary><ul>
+                <li>Sketch partner</li><li>Paper team</li>
+            </ul></details></li><li>Conversations<ul><li>Paper Garden</li></ul></li></ul>
+        </aside>
+    </div>
+    <section class="sample-netbeans-output" aria-label="Output window">
+        <NapkinTabs Items="outputTabs" Label="Output views" @bind-ActiveKey="outputTab">
+            <ChildContent Context="tab">
+                @if (tab == "output")
+                {
+                    <div role="log" aria-label="Build output">@buildOutput</div>
+                }
+                else
+                {
+                    <div>Sample inspection: no checks have been run.</div>
+                }
+            </ChildContent>
+        </NapkinTabs>
+    </section>
+    <WorkspaceStatusBar Workspace="Paper Garden" Status="@status" Detail="@($"Offline sample / Java / {fontSize} pt")" />
+</section>
+
+<NapkinDialog Title="Workspace options" @bind-Open="optionsOpen">
+    <div class="sample-netbeans-options">
+        <NapkinTabs Items="optionTabs" Label="Options categories" @bind-ActiveKey="optionTab">
+            <ChildContent Context="category">
+                @if (category == "general")
+                {
+                    <fieldset class="sample-group">
+                        <legend>General</legend>
+                        <p>This sample is offline and does not connect to a proxy.</p>
+                    </fieldset>
+                }
+                else if (category == "editor")
+                {
+                    <fieldset class="sample-group">
+                        <legend>Editor</legend>
+                        <label class="sample-choice"><input type="checkbox" @bind="draftWrapLines" /> Wrap lines</label>
+                        <label class="napkin-label" for="netbeans-font-size">Text size: @draftFontSize</label>
+                        <input id="netbeans-font-size" type="range" min="12" max="22" @bind="draftFontSize" @bind:event="oninput" />
+                    </fieldset>
+                }
+                else if (category == "fonts")
+                {
+                    <fieldset class="sample-group">
+                        <legend>Fonts &amp; Colors</legend>
+                        <label class="napkin-label" for="netbeans-font-color">Editor ink</label>
+                        <select id="netbeans-font-color" class="napkin-input" @bind="draftEditorInk"><option>Default ink</option><option>Blue ink</option><option>Green ink</option></select>
+                        <p>Applied to the local editor preview only.</p>
+                    </fieldset>
+                }
+                else if (category == "keymap")
+                {
+                    <fieldset class="sample-group">
+                        <legend>Keymap</legend>
+                        <label class="napkin-label" for="netbeans-keymap">Shortcut preset</label>
+                        <select id="netbeans-keymap" class="napkin-input"><option>Default</option><option>Emacs-style</option></select>
+                        <p>Shown as a preference preview; shortcuts are unchanged.</p>
+                    </fieldset>
+                }
+                else if (category == "misc")
+                {
+                    <fieldset class="sample-group">
+                        <legend>Miscellaneous</legend>
+                        <label class="sample-choice"><input type="checkbox" checked /> Show editor status hints</label>
+                        <label class="sample-choice"><input type="checkbox" /> Confirm sample reset</label>
+                    </fieldset>
+                }
+                else
+                {
+                    <fieldset class="sample-group">
+                        <legend>FindBugs</legend>
+                        <p>Inspection settings are a visual sample; no analysis runs.</p>
+                        <label class="sample-choice"><input type="checkbox" /> Show inspection tool window</label>
+                        <label class="napkin-label" for="netbeans-update">Check period</label>
+                        <select id="netbeans-update" class="napkin-input"><option>Never</option><option>Monthly</option><option>Weekly</option></select>
+                    </fieldset>
+                }
+            </ChildContent>
+        </NapkinTabs>
+    </div>
+    <div class="sample-actions">
+        <NapkinButton OnClick="ApplyOptions">Apply</NapkinButton>
+        <NapkinButton OnClick="() => optionsOpen = false">Cancel</NapkinButton>
+    </div>
+</NapkinDialog>
+
+@code {
+    private const string InitialSource = """
+        package garden;
+
+        public class PaperGarden {
+            public static void main(String[] args) {
+                System.out.println("Hello, paper garden!");
+            }
+        }
+        """;
+    private readonly NapkinTabItem[] workspaceTabs = [new("collaboration", "Collaboration"), new("editor", "PaperGarden.java")];
+    private readonly NapkinTabItem[] outputTabs = [new("output", "Output"), new("inspection", "Inspection")];
+    private readonly NapkinTabItem[] optionTabs = [new("general", "General"), new("editor", "Editor"), new("fonts", "Fonts & colors"), new("keymap", "Keymap"), new("misc", "Miscellaneous"), new("findbugs", "FindBugs")];
+    private readonly List<string> notes = [];
+    private string workspaceTab = "collaboration", outputTab = "output", optionTab = "general";
+    private string source = InitialSource, draftNote = "", buildOutput = "Build output will appear here.";
+    private string status = "Offline sample ready.";
+    private string editorInk = "Default ink", draftEditorInk = "Default ink";
+    private bool optionsOpen, wrapLines = true, draftWrapLines = true;
+    private int fontSize = 15, draftFontSize = 15;
+    private string EditorInkColor => editorInk switch { "Blue ink" => "#253bce", "Green ink" => "#175b2f", _ => "#171715" };
+
+    private void AddNote()
+    {
+        if (string.IsNullOrWhiteSpace(draftNote))
+        {
+            status = "Enter a note before adding it.";
+            return;
+        }
+        notes.Add(draftNote.Trim());
+        draftNote = "";
+        status = "Note added locally; nothing was sent.";
+    }
+
+    private void BuildProject()
+    {
+        buildOutput = "Simulated build complete. No Java compiler was run.";
+        outputTab = "output";
+        status = "Build simulation complete.";
+    }
+
+    private void OpenOptions()
+    {
+        draftWrapLines = wrapLines;
+        draftFontSize = fontSize;
+        draftEditorInk = editorInk;
+        optionTab = "general";
+        optionsOpen = true;
+    }
+
+    private void ApplyOptions()
+    {
+        wrapLines = draftWrapLines;
+        fontSize = draftFontSize;
+        editorInk = draftEditorInk;
+        optionsOpen = false;
+        status = "Editor options applied.";
+    }
+
+    private void ResetSample()
+    {
+        source = InitialSource;
+        notes.Clear();
+        draftNote = "";
+        workspaceTab = "collaboration";
+        outputTab = "output";
+        buildOutput = "Build output will appear here.";
+        wrapLines = true;
+        fontSize = 15;
+        editorInk = draftEditorInk = "Default ink";
+        status = "Sample reset.";
+    }
+}

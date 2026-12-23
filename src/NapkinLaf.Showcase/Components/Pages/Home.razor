@@ -1,0 +1,178 @@
+@page "/"
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<PageTitle>Napkin UI — component demo</PageTitle>
+
+<div class="workbench" id="top">
+    <header>
+        <div class="window-title">
+            <a class="brand" href="#top"><img class="brand-icon" src="_content/NapkinLaf.Showcase/brand/icon.svg" alt="" /> Napkin UI</a>
+            <span class="window-controls" aria-hidden="true">▽ □ ×</span>
+        </div>
+        <nav class="menu-bar" aria-label="Main navigation">
+            <a href="#components" @onclick='() => SelectSection("components")'>Components</a>
+            <a href="#playground" @onclick='() => SelectSection("playground")'>Idea board</a>
+            <a href="samples/swingset">Sample pages</a>
+            <a href="https://github.com/AlexHedley/napkinlaf-net">Source</a>
+            <a href="https://napkinlaf.sourceforge.net/">Original Napkin L&amp;F ↗</a>
+        </nav>
+        <nav class="tool-bar" aria-label="Component shortcuts">
+            <a href="#buttons" title="Buttons" @onclick='() => SelectSection("buttons")'><span aria-hidden="true">☐</span> Buttons</a>
+            <a href="#fields" title="Text and select" @onclick='() => SelectSection("fields")'><span aria-hidden="true">▤</span> Fields</a>
+            <a href="#checks" title="Checkboxes" @onclick='() => SelectSection("checks")'><span class="green-ink" aria-hidden="true">✓</span> Checks</a>
+            <a href="#sliders" title="Sliders" @onclick='() => SelectSection("sliders")'><span aria-hidden="true">⇥</span> Slider</a>
+            <a href="#playground" title="Idea board" @onclick='() => SelectSection("playground")'><span aria-hidden="true">✎</span> Idea board</a>
+        </nav>
+    </header>
+
+    <main>
+        <NapkinTabs Items="homeTabs" Label="Demo views" @bind-ActiveKey="activeTab">
+        @if (context == "components")
+        {
+        <section @ref="componentsSection" class="demo-frame" id="components" aria-labelledby="components-title" tabindex="-1">
+            <div class="intro">
+                <div>
+                    <h1 id="components-title">Napkin Look &amp; Feel for Blazor</h1>
+                    <p>A little collection of controls, drawn on a napkin. Go ahead and try them!</p>
+                </div>
+                <span class="intro-note">a work in progress <span aria-hidden="true">↙</span></span>
+            </div>
+            <div class="component-grid">
+                <fieldset @ref="buttonsSection" class="demo-group" id="buttons" tabindex="-1">
+                    <legend>Buttons</legend>
+                    <p>For making things happen:</p>
+                    <div class="button-examples">
+                        <NapkinButton Primary="true" OnClick="AddIdea">A good idea!</NapkinButton>
+                        <NapkinButton OnClick="ResetIdeas">Start over</NapkinButton>
+                        <NapkinButton Disabled="true">Not yet</NapkinButton>
+                    </div>
+                    <p class="demo-feedback" aria-live="polite">@ideaMessage</p>
+                </fieldset>
+
+                <fieldset @ref="fieldsSection" class="demo-group" id="fields" tabindex="-1">
+                    <legend>Make a little note</legend>
+                    <label for="idea-name">Your bright idea:</label>
+                    <input id="idea-name" class="napkin-input" placeholder="A really good idea..." @bind="ideaName" @bind:event="oninput" />
+                    <label for="idea-kind">Pick a category:</label>
+                    <select id="idea-kind" class="napkin-input" @bind="ideaKind">
+                        <option>Just an idea</option><option>Work in progress</option><option>Next big thing</option>
+                    </select>
+                </fieldset>
+
+                <fieldset @ref="checksSection" class="demo-group" id="checks" tabindex="-1">
+                    <legend>Check boxes</legend>
+                    <p>The little things add up:</p>
+                    <div class="check-list">
+                        <label><input type="checkbox" @bind="dreamBig" /> Dream up something big</label>
+                        <label><input type="checkbox" @bind="makeMess" /> Make a little mess</label>
+                        <label><input type="checkbox" @bind="haveFun" /> Have fun with it</label>
+                    </div>
+                    <p class="count-note">@CompletedCount of 3 checked</p>
+                </fieldset>
+
+                <fieldset @ref="slidersSection" class="demo-group" id="sliders" tabindex="-1">
+                    <legend>Slider</legend>
+                    <div class="progress-label"><label for="progress">How's it coming along?</label><span>@progress%</span></div>
+                    <input id="progress" type="range" min="0" max="100" step="5" @bind="progress" @bind:event="oninput" />
+                    <div class="range-ends"><span>Just starting</span><span>Nailed it!</span></div>
+                    <p class="slider-note">A little progress is still progress.</p>
+                </fieldset>
+            </div>
+        </section>
+        }
+        else
+        {
+        <section @ref="playgroundSection" class="idea-frame" id="playground" aria-labelledby="playground-title" tabindex="-1">
+            <div class="idea-copy">
+                <h2 id="playground-title">Your idea board</h2>
+                <p>Write a note, check a few boxes, and watch your idea come to life.</p>
+                <p class="scribble">No bad ideas! <span aria-hidden="true">↗</span></p>
+            </div>
+            <div class="preview-paper">
+                <span class="preview-label">A little something called...</span>
+                <h3>@(string.IsNullOrWhiteSpace(ideaName) ? "Your next big idea" : ideaName)</h3>
+                <span class="preview-tag">@ideaKind</span>
+                <div class="preview-stats"><span>@CompletedCount / 3 little steps</span><span>@progress% there</span></div>
+                <div class="preview-progress" role="progressbar" aria-label="Idea progress" aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"><span style="width: @(progress)%"></span></div>
+            </div>
+        </section>
+        }
+        </NapkinTabs>
+    </main>
+    <footer class="status-bar">
+        <span>Inspired by the original Napkin Look &amp; Feel for Java</span>
+        <a href="#top">Back to top ↑</a>
+    </footer>
+</div>
+
+@code {
+    private readonly NapkinTabItem[] homeTabs = [new("components", "Component Demo"), new("ideas", "Idea Board")];
+    private string? activeTab = "components";
+    private string? pendingSection;
+    private ElementReference componentsSection, buttonsSection, fieldsSection, checksSection, slidersSection, playgroundSection;
+    private string ideaName = "";
+    private string ideaKind = "Just an idea";
+    private bool dreamBig = true;
+    private bool makeMess;
+    private bool haveFun = true;
+    private int progress = 65;
+    private int ideaCount;
+    private string ideaMessage = "A little click can go a long way.";
+    private int CompletedCount => (dreamBig ? 1 : 0) + (makeMess ? 1 : 0) + (haveFun ? 1 : 0);
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        SelectSection(new Uri(Navigation.Uri).Fragment.TrimStart('#'));
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            SelectSection(new Uri(args.Location).Fragment.TrimStart('#'));
+            StateHasChanged();
+        });
+    }
+
+    private void SelectSection(string section)
+    {
+        if (section is not ("components" or "buttons" or "fields" or "checks" or "sliders" or "playground"))
+            return;
+
+        activeTab = section == "playground" ? "ideas" : "components";
+        pendingSection = section;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var target = pendingSection switch
+        {
+            "components" => componentsSection,
+            "buttons" => buttonsSection,
+            "fields" => fieldsSection,
+            "checks" => checksSection,
+            "sliders" => slidersSection,
+            "playground" => playgroundSection,
+            _ => (ElementReference?)null
+        };
+        pendingSection = null;
+        if (target is { } element)
+            await element.FocusAsync();
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    private void AddIdea()
+    {
+        ideaCount++;
+        ideaMessage = ideaCount == 1 ? "One good idea, coming right up!" : $"{ideaCount} good ideas and counting!";
+    }
+
+    private void ResetIdeas()
+    {
+        ideaCount = 0;
+        ideaMessage = "A fresh start. What will you dream up?";
+    }
+}

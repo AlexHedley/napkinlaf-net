@@ -1,0 +1,11 @@
+<div class="sample-workspace-status" role="status" aria-live="polite">
+    <span class="sample-workspace-status-name">@Workspace</span>
+    <span>@Status</span>
+    <span class="sample-workspace-status-detail">@Detail</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Workspace { get; set; } = "";
+    [Parameter, EditorRequired] public string Status { get; set; } = "";
+    [Parameter, EditorRequired] public string Detail { get; set; } = "";
+}

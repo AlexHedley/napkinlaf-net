@@ -1,0 +1,31 @@
+@attribute [Stories("Napkin/Desktop icon")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Minimize and restore">
+        <Template>
+            <StoryCanvas>
+                <section class="napkin-desktop" aria-label="Workspace with minimized sketches">
+                    @if (!minimized)
+                    {
+                        <div class="napkin-window" role="group" aria-label="Sketches window">
+                            <header class="napkin-window-titlebar"><strong>Sketches</strong><button class="napkin-button" @onclick="() => minimized = true">Minimize</button></header>
+                            <div class="napkin-window-content">Your open ideas are here.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <button class="napkin-desktop-icon" aria-label="Restore Sketches window" @onclick="() => minimized = false">
+                            <span aria-hidden="true">▤</span><span>Sketches</span>
+                        </button>
+                    }
+                    <p class="napkin-sr-only" aria-live="polite">@(minimized ? "Sketches minimized" : "Sketches restored")</p>
+                </section>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool minimized;
+}

@@ -1,0 +1,20 @@
+@inherits NapkinInteractiveComponent
+
+<details @ref="Host" class="napkin-menu">
+    <summary class="@SummaryClass">@Label</summary>
+    <div class="napkin-menu-items">
+        @ChildContent
+    </div>
+</details>
+
+@code {
+    /// <summary>The non-empty accessible label for the disclosure menu.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>Menu items and other content rendered when the menu is expanded.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Additional CSS classes applied to the menu summary.</summary>
+    [Parameter] public string? SummaryClass { get; set; }
+    protected override string ControllerName => "menu";
+
+    protected override void OnParametersSet() => ArgumentException.ThrowIfNullOrWhiteSpace(Label);
+}

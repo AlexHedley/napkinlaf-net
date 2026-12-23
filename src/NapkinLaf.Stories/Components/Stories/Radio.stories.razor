@@ -1,0 +1,24 @@
+@attribute [Stories("Napkin/Radio buttons")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Choices">
+        <Template>
+            <StoryCanvas>
+                <fieldset class="napkin-panel">
+                    <legend>Choose a pen</legend>
+                    <InputRadioGroup @bind-Value="pen" Name="pen">
+                        <label><InputRadio Value="@("Black")" /> Black</label><br />
+                        <label><InputRadio Value="@("Red")" /> Red</label><br />
+                        <label><InputRadio Value="@("Blue")" disabled /> Blue (unavailable)</label>
+                    </InputRadioGroup>
+                </fieldset>
+                <p aria-live="polite">Selected: @pen</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string pen = "Black";
+}

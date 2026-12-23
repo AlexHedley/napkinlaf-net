@@ -1,0 +1,62 @@
+@attribute [Stories("Napkin/Select")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Category">
+        <Template>
+            <StoryCanvas>
+                <label for="story-category">Pick a category</label>
+                <select id="story-category" class="napkin-input" @bind="category">
+                    <option>Just an idea</option>
+                    <option>Work in progress</option>
+                    <option>Next big thing</option>
+                </select>
+                <p aria-live="polite">Selected: @category</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Disabled">
+        <Template>
+            <StoryCanvas>
+                <label for="story-disabled-select">Category</label>
+                <select id="story-disabled-select" class="napkin-input" disabled><option>Just an idea</option></select>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Long options">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-long-select">Choose a field note</label>
+                <select id="story-long-select" class="napkin-input napkin-select-list" size="5" @bind="longCategory">
+                    @foreach (var option in longOptions)
+                    {
+                        <option>@option</option>
+                    }
+                </select>
+                <p aria-live="polite">Selected: @longCategory</p>
+                <p>Native option-list rendering and keyboard behavior are retained.</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Editable">
+        <Template>
+            <StoryCanvas>
+                <label class="napkin-label" for="story-editable-category">Choose or type a category</label>
+                <input id="story-editable-category" class="napkin-input" list="story-categories" @bind="editableCategory" @bind:event="oninput" />
+                <datalist id="story-categories">
+                    <option value="Just an idea"></option>
+                    <option value="Work in progress"></option>
+                    <option value="Next big thing"></option>
+                </datalist>
+                <p aria-live="polite">Category: @editableCategory</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private string category = "Just an idea";
+    private string editableCategory = "";
+    private string longCategory = "Paper and ink";
+    private readonly string[] longOptions = ["Paper and ink", "Buttons", "Trees", "Window frames", "Field notes", "Table studies", "Color swatches", "Final sketches"];
+}

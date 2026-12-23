@@ -1,0 +1,166 @@
+@page "/samples"
+@page "/samples/swingset"
+@layout SampleLayout
+
+<PageTitle>SwingSet buttons - Napkin UI</PageTitle>
+
+<div class="sample-intro">
+    <h1>The SwingSet, on a napkin</h1>
+    <p>A web interpretation of the original <a href="https://napkinlaf.sourceforge.net/NapkinButtons.html">button screenshot</a>:
+        window chrome, stacked tabs, text and picture buttons, and a live options panel.</p>
+</div>
+<section class="sample-java-window" aria-label="SwingSet button demonstration">
+    <div class="window-title"><span class="green-ink">SwingSet / Napkin edition</span><span aria-hidden="true">v [] x</span></div>
+    <nav class="napkin-menu-bar" aria-label="Demo menu">
+        <NapkinMenu Label="File">
+            <NapkinMenuItem OnClick="Reset">Reset demo</NapkinMenuItem>
+            <hr class="napkin-menu-separator" />
+            <NapkinMenuItem Disabled="true">Save to Java (unavailable)</NapkinMenuItem>
+        </NapkinMenu>
+        <NapkinMenu Label="Options">
+            <label class="napkin-menu-check"><input type="checkbox" @bind="enabled" /> Enabled</label>
+            <label class="napkin-menu-check"><input type="checkbox" @bind="filled" /> Content filled</label>
+            <hr class="napkin-menu-separator" />
+            <InputRadioGroup @bind-Value="alignment" Name="menu-alignment">
+                <label class="napkin-menu-check"><InputRadio Value="@("flex-start")" /> Align left</label>
+                <label class="napkin-menu-check"><InputRadio Value="@("center")" /> Align center</label>
+                <label class="napkin-menu-check"><InputRadio Value="@("flex-end")" /> Align right</label>
+            </InputRadioGroup>
+        </NapkinMenu>
+        <NapkinMenu Label="Help"><NapkinMenuItem OnClick="() => about = true">About this scene</NapkinMenuItem></NapkinMenu>
+    </nav>
+    <nav class="napkin-toolbar" aria-label="SwingSet demonstrations">
+        <a class="napkin-button primary" href="samples/swingset" aria-current="page">Buttons</a>
+        <a class="napkin-button" href="samples/forms">Text &amp; choosers</a>
+        <a class="napkin-button" href="samples/tables">Tables</a>
+        <a class="napkin-button" href="samples/desktop">Internal frames</a>
+    </nav>
+    <NapkinTabs Items="outerTabs" Label="Button demo views">
+        <ChildContent Context="view">
+            @if (view == "demo")
+            {
+                <NapkinTabs Items="controlTabs" Label="Button families" @bind-ActiveKey="family">
+                    <ChildContent Context="kind">
+                        <div class="sample-button-workbench">
+                            <div class="@PreviewClass" style="@($"--sample-pad: {padding}px; --sample-align: {alignment}")">
+                                @if (kind == "buttons")
+                                {
+                                    <fieldset class="sample-group">
+                                        <legend>Text buttons</legend>
+                                        <div class="sample-actions">
+                                            <NapkinButton Disabled="@(!enabled)" OnClick='() => Choose("One")'>One</NapkinButton>
+                                            <NapkinButton Primary="true" Disabled="@(!enabled)" OnClick='() => Choose("Two")'>Two</NapkinButton>
+                                            <NapkinButton Class="sample-third" Disabled="@(!enabled)" OnClick='() => Choose("Three")'>Three!</NapkinButton>
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="sample-group">
+                                        <legend>Picture buttons / original web artwork</legend>
+                                        <div class="sample-actions sample-stamps">
+                                            @foreach (var stamp in stamps)
+                                            {
+                                                <NapkinButton Class="@($"sample-icon-{iconPosition}")" Disabled="@(!enabled)" OnClick="() => Choose(stamp)">
+                                                    <span class="sample-stamp" aria-hidden="true">@stamp[..1]</span>
+                                                    <span>@stamp</span>
+                                                </NapkinButton>
+                                            }
+                                            <NapkinButton Class="@($"sample-icon-{iconPosition}")" Disabled="true">
+                                                <span class="sample-stamp" aria-hidden="true">?</span>
+                                                <span>Unavailable</span>
+                                            </NapkinButton>
+                                        </div>
+                                    </fieldset>
+                                }
+                                else if (kind == "radio")
+                                {
+                                    <fieldset class="sample-group">
+                                        <legend>Choose your ink</legend>
+                                        <InputRadioGroup @bind-Value="ink" Name="swingset-ink">
+                                            @foreach (var color in inks)
+                                            {
+                                                <label class="sample-choice"><InputRadio Value="@color" disabled="@(!enabled)" /> @color</label>
+                                            }
+                                        </InputRadioGroup>
+                                    </fieldset>
+                                    <p class="sample-ink-note" style="@($"color:{InkColor}")">A little note in @ink ink.</p>
+                                }
+                                else
+                                {
+                                    <fieldset class="sample-group">
+                                        <legend>Small steps</legend>
+                                        <label class="sample-choice"><input type="checkbox" disabled="@(!enabled)" @bind="sketch" /> Make a sketch</label>
+                                        <label class="sample-choice"><input type="checkbox" disabled="@(!enabled)" @bind="share" /> Share the idea</label>
+                                        <label class="sample-choice"><input type="checkbox" disabled checked /> Already archived (disabled)</label>
+                                    </fieldset>
+                                    <NapkinButton Disabled="@(!enabled)" aria-pressed="@(highlight ? "true" : "false")" OnClick="() => highlight = !highlight">Highlight toggle</NapkinButton>
+                                }
+                            </div>
+                            <aside class="sample-options" aria-label="Display options">
+                                <fieldset class="sample-group">
+                                    <legend>Display options</legend>
+                                    <label class="sample-choice"><input type="checkbox" @bind="border" /> Paint border</label>
+                                    <label class="sample-choice"><input type="checkbox" @bind="enabled" /> Enabled</label>
+                                    <label class="sample-choice"><input type="checkbox" @bind="filled" /> Content filled</label>
+                                </fieldset>
+                                <label class="napkin-label" for="button-padding">Pad amount: @padding px</label>
+                                <input id="button-padding" type="range" min="4" max="24" @bind="padding" @bind:event="oninput" />
+                                <label class="napkin-label" for="button-alignment">Content alignment</label>
+                                <select id="button-alignment" class="napkin-input" @bind="alignment">
+                                    <option value="flex-start">Left</option><option value="center">Center</option><option value="flex-end">Right</option>
+                                </select>
+                                <label class="napkin-label" for="button-icon-position">Picture icon position</label>
+                                <select id="button-icon-position" class="napkin-input" @bind="iconPosition">
+                                    <option value="top">Above label</option><option value="left">Before label</option><option value="right">After label</option><option value="bottom">Below label</option>
+                                </select>
+                                <p class="sample-pencil-note">Change an option.<br />See the sketch change.</p>
+                            </aside>
+                        </div>
+                    </ChildContent>
+                </NapkinTabs>
+            }
+            else
+            {
+                <NapkinPanel>
+                    <h2>Familiar structure, native web behavior</h2>
+                    <p>The original SwingSet placed its button families inside a tabbed demo, with display options on the right.
+                        Here those tabs, buttons, disclosures, and modal are actual reusable Blazor components.</p>
+                    <p>The letter stamps are new web artwork in place of the Java demo's image buttons. Borders, fill,
+                        padding, and alignment affect this preview only. Keyboard focus indicators always remain available.</p>
+                    <a href="https://napkinlaf.sourceforge.net/NapkinButtons.jpg">Open the original reference image</a>
+                </NapkinPanel>
+            }
+        </ChildContent>
+    </NapkinTabs>
+    <div class="sample-status" role="status">@status</div>
+</section>
+<NapkinDialog Title="A little Java nostalgia" @bind-Open="about">
+    <p>The layout is inspired by the original Napkin Look &amp; Feel. All controls here run in Blazor.</p>
+    <NapkinButton OnClick="() => about = false">Back to the sketch</NapkinButton>
+</NapkinDialog>
+
+@code {
+    private readonly NapkinTabItem[] outerTabs = [new("demo", "Button demo"), new("notes", "Design notes")];
+    private readonly NapkinTabItem[] controlTabs = [new("buttons", "Buttons"), new("radio", "Radio buttons"), new("checks", "Check boxes")];
+    private readonly string[] stamps = ["Call", "Write", "Listen"];
+    private readonly string[] inks = ["Black", "Blue", "Red"];
+    private string family = "buttons";
+    private string ink = "Blue";
+    private string alignment = "center";
+    private string iconPosition = "top";
+    private string status = "Ready. Choose a button or change its display options.";
+    private int padding = 10;
+    private bool enabled = true, border = true, filled = true, sketch = true, share, highlight, about;
+    private string PreviewClass => $"sample-button-preview {(border ? "" : "sample-no-border")} {(filled ? "" : "sample-no-fill")}";
+    private string InkColor => ink switch { "Red" => "var(--coral)", "Blue" => "var(--blue)", _ => "var(--ink)" };
+    private void Choose(string name) => status = $"{name} selected. An ordinary Blazor callback, in a hand-drawn suit.";
+    private void Reset()
+    {
+        enabled = border = filled = sketch = true;
+        share = highlight = false;
+        padding = 10;
+        alignment = "center";
+        iconPosition = "top";
+        ink = "Blue";
+        family = "buttons";
+        status = "Demo reset.";
+    }
+}

@@ -1,0 +1,31 @@
+<button @attributes="AdditionalAttributes" type="@Type" class="@($"napkin-button {(Primary ? "primary" : "")} {Class}")"
+        disabled="@Disabled" @onclick="HandleClickAsync">
+    @ChildContent
+</button>
+
+@code {
+    /// <summary>Content rendered inside the button.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>The native button type: <c>button</c>, <c>submit</c>, or <c>reset</c>.</summary>
+    [Parameter] public string Type { get; set; } = "button";
+    /// <summary>Applies the primary button appearance.</summary>
+    [Parameter] public bool Primary { get; set; }
+    /// <summary>Disables the button and suppresses its click callback.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Additional CSS classes applied to the button.</summary>
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Invoked when the enabled button is clicked.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    /// <summary>Additional HTML attributes applied to the button element.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Type is not ("button" or "submit" or "reset"))
+        {
+            throw new ArgumentException("Button type must be button, submit, or reset.", nameof(Type));
+        }
+    }
+
+    private Task HandleClickAsync(MouseEventArgs args) => Disabled ? Task.CompletedTask : OnClick.InvokeAsync(args);
+}

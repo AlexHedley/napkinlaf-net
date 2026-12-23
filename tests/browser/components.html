@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Napkin component controller checks</title>
+<link rel="stylesheet" href="../../src/NapkinLaf.Components/wwwroot/napkin.css">
+<link rel="stylesheet" href="../../src/NapkinLaf.Showcase/wwwroot/app.css">
+<link rel="stylesheet" href="../../src/NapkinLaf.Showcase/wwwroot/samples.css">
+</head>
+<body>
+<pre id="result">Running...</pre>
+<script type="module">
+import { tabs, menu, dialog, tooltip } from "../../src/NapkinLaf.Components/wwwroot/napkin.js";
+import { attach } from "../../src/NapkinLaf.Showcase/wwwroot/sampleNotebook.js";
+import { attachPlainTextPaste, detachPlainTextPaste } from "../../src/NapkinLaf.Stories/wwwroot/napkinStories.js";
+
+const result = document.getElementById("result");
+const checks = [];
+function check(condition, message) {
+    if (!condition) throw new Error(message);
+    checks.push(`PASS ${message}`);
+}
+function fixture(markup) {
+    const element = document.createElement("div");
+    element.innerHTML = markup;
+    document.body.append(element);
+    return element;
+}
+function key(element, value) {
+    const event = new KeyboardEvent("keydown", { key: value, bubbles: true, cancelable: true });
+    element.dispatchEvent(event);
+    return event;
+}
+
+try {
+    check(getComputedStyle(document.documentElement).scrollBehavior === (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), "scroll behavior respects the motion preference");
+    const markup = '<div role="tablist"><button role="tab">One</button><button role="tab" disabled>Disabled</button><button role="tab">Three</button></div>';
+    const first = fixture(markup), second = fixture(markup);
+    const firstController = tabs(first), secondController = tabs(second);
+    const firstTabs = first.querySelectorAll("button"), secondTabs = second.querySelectorAll("button");
+    let firstClicks = 0, secondClicks = 0;
+    first.addEventListener("click", () => firstClicks++);
+    second.addEventListener("click", () => secondClicks++);
+    check(key(firstTabs[0], "ArrowRight").defaultPrevented && document.activeElement === firstTabs[2], "arrows skip disabled tabs and suppress scrolling");
+    key(firstTabs[2], "ArrowRight");
+    check(document.activeElement === firstTabs[0] && firstClicks === 2 && secondClicks === 0, "arrows wrap without activating another instance");
+    key(firstTabs[0], "End");
+    check(document.activeElement === firstTabs[2], "End selects last enabled tab");
+    key(firstTabs[2], "Home");
+    check(document.activeElement === firstTabs[0], "Home selects first enabled tab");
+    firstController.dispose();
+    key(secondTabs[0], "ArrowRight");
+    check(document.activeElement === secondTabs[2] && secondClicks === 1, "disposing one tabs controller leaves another working");
+    secondController.dispose();
+
+    const menus = fixture('<details><summary>Outer</summary><button data-napkin-menu-item>Action</button><details><summary>Inner</summary><button data-napkin-menu-item>Nested action</button></details></details><details><summary>Other</summary><button data-napkin-menu-item>Other action</button></details>');
+    const [outer, inner, other] = menus.querySelectorAll("details");
+    const outerController = menu(outer), innerController = menu(inner), otherController = menu(other);
+    outer.open = inner.open = true;
+    key(inner.querySelector("button"), "Escape");
+    check(outer.open && !inner.open && document.activeElement === inner.querySelector("summary"), "Escape closes only the innermost open menu");
+    inner.open = true;
+    inner.querySelector("button").click();
+    check(!inner.open && !outer.open && document.activeElement === outer.querySelector("summary"), "nested actions dismiss their menu chain and restore focus");
+    outerController.dispose();
+    innerController.dispose();
+    outer.remove();
+    other.open = true;
+    document.body.click();
+    check(!other.open, "outside click still dismisses remaining menu after another is disposed");
+    otherController.dispose();
+
+    const tipFixture = fixture('<div class="napkin-theme"><span class="napkin-tooltip"><button>Help</button><span class="napkin-tooltip-text" role="tooltip">Explanation</span></span><button>Other</button></div>');
+    const tip = tipFixture.querySelector(".napkin-tooltip"), tipButton = tip.querySelector("button");
+    const tipController = tooltip(tip);
+    tipButton.focus();
+    check(key(tipButton, "Escape").defaultPrevented && document.activeElement === tipButton && tip.classList.contains("napkin-tooltip-dismissed"), "Escape dismisses a focused tooltip without moving focus");
+    check(getComputedStyle(tip.querySelector("[role=tooltip]")).pointerEvents === "none", "dismissed tooltip cannot receive pointer events");
+    tipFixture.querySelector("button:last-child").focus();
+    tipButton.focus();
+    check(!tip.classList.contains("napkin-tooltip-dismissed"), "tooltip reactivates on renewed focus");
+    tipController.dispose();
+    key(tipButton, "Escape");
+    check(!tip.classList.contains("napkin-tooltip-dismissed"), "disposed tooltip removes its Escape handler");
+
+    const modal = fixture('<button>Open</button><dialog><button autofocus>Close</button></dialog>');
+    const opener = modal.querySelector("button"), host = modal.querySelector("dialog");
+    const modalController = dialog(host);
+    opener.focus();
+    modalController.setOpen(true);
+    check(host.matches(":modal") && host.contains(document.activeElement), "dialog opens modally and focuses its controls");
+    modalController.setOpen(false);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    check(!host.open && document.activeElement === opener, "dialog close restores the trigger focus");
+    const anotherInput = document.createElement("input");
+    modal.append(anotherInput);
+    anotherInput.focus();
+    modalController.dispose();
+    check(document.activeElement === anotherInput, "disposing a closed dialog does not move focus");
+    const openModalController = dialog(host);
+    opener.focus();
+    openModalController.setOpen(true);
+    openModalController.dispose();
+    check(!host.open && document.activeElement === opener, "disposing an open dialog closes it and restores focus");
+
+    const notebook = fixture('<div class="napkin-theme"><div class="napkin-rich-editor" contenteditable="true"><p>A small idea</p></div></div>');
+    const notebookController = attach(notebook);
+    const editor = notebook.querySelector("[contenteditable]");
+    const selection = document.getSelection();
+    const textRange = document.createRange();
+    textRange.selectNodeContents(editor.querySelector("p").firstChild);
+    selection.removeAllRanges();
+    selection.addRange(textRange);
+    notebookController.format("strong");
+    check(editor.querySelector("strong")?.textContent === "A small idea", "notebook formats only its selected text");
+    const outsideRange = document.createRange();
+    outsideRange.selectNodeContents(result);
+    selection.removeAllRanges();
+    selection.addRange(outsideRange);
+    notebookController.format("em");
+    check(!editor.querySelector("em"), "notebook ignores a selection outside its editor");
+    let invalidFormatRejected = false;
+    try { notebookController.format("script"); } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        invalidFormatRejected = true;
+    }
+    check(invalidFormatRejected, "notebook rejects unsupported formatting tags");
+    const pasteRange = document.createRange();
+    pasteRange.selectNodeContents(editor);
+    pasteRange.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(pasteRange);
+    const clipboard = new DataTransfer();
+    clipboard.setData("text/plain", " Plain note\nSecond line");
+    clipboard.setData("text/html", "<img src=unwanted.png>");
+    const paste = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard });
+    editor.dispatchEvent(paste);
+    check(paste.defaultPrevented && !editor.querySelector("img") && editor.textContent.endsWith(" Plain note\nSecond line")
+        && getComputedStyle(editor).whiteSpace === "pre-wrap", "notebook preserves pasted lines instead of external HTML");
+    notebookController.dispose();
+    const afterDisposal = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard });
+    editor.dispatchEvent(afterDisposal);
+    check(!afterDisposal.defaultPrevented, "notebook removes its paste listener on disposal");
+
+    attachPlainTextPaste();
+    attachPlainTextPaste();
+    detachPlainTextPaste();
+    const storyPaste = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard });
+    editor.dispatchEvent(storyPaste);
+    check(storyPaste.defaultPrevented && editor.textContent.endsWith(" Plain note\nSecond line"),
+        "remaining story consumer preserves pasted lines");
+    detachPlainTextPaste();
+    const afterStoryDisposal = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard });
+    editor.dispatchEvent(afterStoryDisposal);
+    check(!afterStoryDisposal.defaultPrevented, "last story consumer removes its paste listener");
+
+    result.dataset.passed = "true";
+    result.textContent = checks.join("\n");
+} catch (error) {
+    result.dataset.passed = "false";
+    result.textContent = `${checks.join("\n")}\nFAIL ${error.stack}`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+@attribute [Stories("Napkin/Table")]
+
+<Stories TComponent="StoryCanvas">
+    <ArgType For="canvas => canvas.ChildContent" Hidden="true" />
+    <Story Name="Sortable">
+        <Template>
+            <StoryCanvas>
+                <table class="napkin-table">
+                    <caption>Ideas in progress</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" aria-sort="@(ascending ? "ascending" : "descending")">
+                                <button class="napkin-button" @onclick="() => ascending = !ascending">Idea @(ascending ? "↑" : "↓")</button>
+                            </th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var idea in OrderedIdeas)
+                        {
+                            <tr><td>@idea.Name</td><td>@idea.Status</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Empty">
+        <Template>
+            <StoryCanvas>
+                <table class="napkin-table">
+                    <caption>Ideas in progress</caption>
+                    <thead><tr><th scope="col">Idea</th><th scope="col">Status</th></tr></thead>
+                    <tbody><tr><td colspan="2">No ideas yet.</td></tr></tbody>
+                </table>
+            </StoryCanvas>
+        </Template>
+    </Story>
+    <Story Name="Selectable rows">
+        <Template>
+            <StoryCanvas>
+                <table class="napkin-table">
+                    <caption>Choose an idea</caption>
+                    <thead><tr><th scope="col">Idea</th><th scope="col">Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var idea in ideas)
+                        {
+                            <tr aria-selected="@(selectedIdea == idea.Name ? "true" : "false")">
+                                <td><button class="napkin-button" aria-pressed="@(selectedIdea == idea.Name ? "true" : "false")" @onclick="() => selectedIdea = idea.Name">@idea.Name</button></td>
+                                <td>@idea.Status</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <p aria-live="polite">Selected idea: @selectedIdea</p>
+            </StoryCanvas>
+        </Template>
+    </Story>
+</Stories>
+
+@code {
+    private bool ascending = true;
+    private string selectedIdea = "Doodle";
+    private readonly (string Name, string Status)[] ideas = [("Doodle", "Started"), ("Prototype", "Planned")];
+    private IEnumerable<(string Name, string Status)> OrderedIdeas => ascending ? ideas.OrderBy(idea => idea.Name) : ideas.OrderByDescending(idea => idea.Name);
+}
