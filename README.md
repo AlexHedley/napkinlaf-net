@@ -1,6 +1,27 @@
 # Napkin UI for Blazor
 
+[![C#](https://img.shields.io/badge/C%23-.NET%2010-512BD4?logo=dotnet&logoColor=white)](https://github.com/alexhedley/pdfnet)
+[![Razor](https://img.shields.io/badge/Razor-Blazor-512BD4?logo=dotnet&logoColor=white)](https://github.com/alexhedley/pdfnet)
+[![Blazor WebAssembly](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
+[![HTML5](https://img.shields.io/badge/HTML5-markup-E34F26?logo=html5&logoColor=white)](https://github.com/alexhedley/pdfnet)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?logo=javascript&logoColor=black)](https://github.com/alexhedley/pdfnet)
+[![CSS3](https://img.shields.io/badge/CSS3-styles-1572B6?logo=css3&logoColor=white)](https://github.com/alexhedley/pdfnet)
+[![YAML](https://img.shields.io/badge/YAML-workflows-CB171E?logo=yaml&logoColor=white)](https://github.com/alexhedley/pdfnet)
+[![Made with GitHub Copilot](https://img.shields.io/badge/Made%20with-GitHub%20Copilot-276749?logo=githubcopilot&logoColor=white)](https://github.com/features/copilot)
+
+[![Build and test](https://github.com/AlexHedley/napkinlaf-net/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexHedley/napkinlaf-net/actions/workflows/ci.yml)
+[![Publish and release](https://github.com/AlexHedley/napkinlaf-net/actions/workflows/release.yml/badge.svg)](https://github.com/AlexHedley/napkinlaf-net/actions/workflows/release.yml)
+[![Deploy showcase to GitHub Pages](https://github.com/AlexHedley/napkinlaf-net/actions/workflows/pages.yml/badge.svg)](https://github.com/AlexHedley/napkinlaf-net/actions/workflows/pages.yml)
+
+[![NuGet Version](https://img.shields.io/nuget/v/NapkinLaf.Components.svg?logo=nuget)](https://www.nuget.org/packages/NapkinLaf.Components/)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/NapkinLaf.Components?logo=nuget/)](https://www.nuget.org/packages/NapkinLaf.Components/)
+
 A playful, hand-drawn component library, theme, and interactive showcase for .NET 10 Blazor, inspired by the original [Napkin Look & Feel](https://napkinlaf.sourceforge.net/) for Java. It's designed to make works in progress look like works in progress.
+
+## Site
+
+- https://alexhedley.com/napkinlaf-net/
+- https://alexhedley.com/napkinlaf-net/docs/
 
 ## Run locally
 
