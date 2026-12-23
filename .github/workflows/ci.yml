@@ -1,0 +1,93 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      package-version:
+        description: NuGet package version
+        type: string
+        default: 0.0.0-ci
+      package-validation-baseline-version:
+        description: Published package version to use as the API compatibility baseline
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-pack:
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE_VERSION: ${{ inputs.package-version || '0.0.0-ci' }}
+      PACKAGE_VALIDATION_BASELINE_VERSION: ${{ inputs.package-validation-baseline-version }}
+    steps:
+      - name: 🛎️ Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: ⚙️ Setup .NET 10
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore NapkinLaf.slnx -p:PackageValidationBaselineVersion="$PACKAGE_VALIDATION_BASELINE_VERSION"
+      - name: 🔨 Build
+        run: dotnet build NapkinLaf.slnx --configuration Release --no-restore -p:Version="$PACKAGE_VERSION" -p:PackageValidationBaselineVersion="$PACKAGE_VALIDATION_BASELINE_VERSION"
+      - name: Restore DocFX
+        run: dotnet tool restore
+      - name: 🔨 Build API documentation
+        run: dotnet tool run docfx -- docs/docfx.json
+      - name: Publish WebAssembly showcase
+        run: dotnet publish src/NapkinLaf.Wasm/NapkinLaf.Wasm.csproj --configuration Release --no-restore -p:Version="$PACKAGE_VERSION" -p:PackageValidationBaselineVersion="$PACKAGE_VALIDATION_BASELINE_VERSION" --output artifacts/wasm
+      - name: 🧪 Smoke test published WebAssembly showcase
+        shell: bash
+        run: |
+          python3 -m http.server 5193 --bind 127.0.0.1 --directory artifacts/wasm/wwwroot > /tmp/napkin-wasm-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:5193/ > /dev/null; then break; fi
+            sleep 1
+          done
+          google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage \
+            --virtual-time-budget=30000 --dump-dom http://127.0.0.1:5193/ \
+            > /tmp/napkin-wasm-output.html
+          if ! grep -q 'A little collection of controls, drawn on a napkin' /tmp/napkin-wasm-output.html; then
+            cat /tmp/napkin-wasm-output.html
+            exit 1
+          fi
+      - name: 🧪 Run bUnit tests
+        run: dotnet test NapkinLaf.slnx --configuration Release --no-build --no-restore
+      - name: 🧪 Run component rendering checks
+        run: dotnet run --project tests/NapkinLaf.Components.Tests --configuration Release --no-build --no-restore
+      - name: Run browser controller checks
+        shell: bash
+        run: |
+          python3 -m http.server 5192 --bind 127.0.0.1 > /tmp/napkin-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:5192/tests/browser/components.html > /dev/null; then break; fi
+            sleep 1
+          done
+          google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage \
+            --virtual-time-budget=10000 --dump-dom http://127.0.0.1:5192/tests/browser/components.html \
+            > /tmp/napkin-browser-output.html
+          if ! grep -q 'data-passed="true"' /tmp/napkin-browser-output.html; then
+            cat /tmp/napkin-browser-output.html
+            exit 1
+          fi
+      - name: 📦 Pack component library
+        run: dotnet pack src/NapkinLaf.Components/NapkinLaf.Components.csproj --configuration Release --no-build --no-restore -p:Version="$PACKAGE_VERSION" -p:PackageValidationBaselineVersion="$PACKAGE_VALIDATION_BASELINE_VERSION" --output artifacts/packages
+      - name: Upload package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nuget-package
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/*.snupkg
+          if-no-files-found: error
