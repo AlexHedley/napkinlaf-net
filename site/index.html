@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A hand-drawn component library and theme for Blazor.">
+  <title>Napkin UI for Blazor</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/napkin.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body class="napkin-theme">
+  <header class="site-header wrap">
+    <a href="#top" aria-label="Napkin UI home"><img class="logo" src="assets/logo.svg" alt="Napkin UI for Blazor"></a>
+    <nav aria-label="Main navigation">
+      <a href="#controls">Controls</a>
+      <a href="#getting-started">Get started</a>
+      <a href="#video">Video</a>
+      <a href="https://github.com/AlexHedley/napkinlaf-net">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div>
+        <p class="eyebrow">A little less polished. A lot more playful.</p>
+        <h1>Good ideas start on a napkin.</h1>
+        <p class="lead">Sketch your next Blazor app with hand-drawn controls, paper textures, and a little personality. Napkin UI makes works in progress look like works in progress.</p>
+        <div class="actions">
+          <a class="napkin-button primary" href="https://alexhedley.github.io/napkinlaf-net/">Try the Blazor showcase →</a>
+          <a class="napkin-button" href="#getting-started">Start building</a>
+        </div>
+      </div>
+      <div class="napkin-panel hero-note">
+        <p class="eyebrow">The idea</p>
+        <h2>Make room for imagination.</h2>
+        <p>A paper-and-ink theme for prototypes, demos, and ideas that aren't quite finished yet.</p>
+        <label><input type="checkbox" checked> Keep it playful</label>
+        <label><input type="checkbox"> Add your next big idea</label>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap links-grid">
+        <div><h2>Explore the project</h2><p>From first sketch to working interface.</p></div>
+        <a href="https://alexhedley.github.io/napkinlaf-net/"><strong>Blazor showcase →</strong><span>Try the components in a real app.</span></a>
+        <a href="https://alexhedley.github.io/napkinlaf-net/docs/"><strong>Documentation →</strong><span>Read the guides and API reference.</span></a>
+        <a href="https://github.com/AlexHedley/napkinlaf-net#component-stories"><strong>Blazing Story →</strong><span>Run the interactive story catalog locally.</span></a>
+      </div>
+    </section>
+
+    <section id="controls" class="wrap section">
+      <p class="eyebrow">The toolbox</p>
+      <h2>Every sketch needs its tools.</h2>
+      <p>Try these standalone HTML examples styled with the same napkin theme. For the actual Blazor components and their full behavior, visit the showcase or run the Blazing Story catalog.</p>
+      <label class="gallery-search" for="gallery-search" hidden>Find a control
+        <input class="napkin-input" id="gallery-search" type="search" placeholder="Try “button” or “menu”">
+      </label>
+      <p id="gallery-status" role="status" aria-live="polite"></p>
+      <div class="gallery" id="gallery">
+        <figure><figcaption>Button</figcaption><div class="example"><button class="napkin-button primary" id="idea-button" type="button">A good idea!</button> <output id="idea-count" aria-live="polite">0 ideas</output></div></figure>
+        <figure><figcaption>Checkbox</figcaption><div class="example"><label><input type="checkbox" checked> Sketch an idea</label><label><input type="checkbox"> Share it</label></div></figure>
+        <figure><figcaption>Radio buttons</figcaption><fieldset class="example"><legend>Pick a pen</legend><label><input type="radio" name="pen" checked> Blue</label><label><input type="radio" name="pen"> Red</label></fieldset></figure>
+        <figure><figcaption>Toggle button</figcaption><div class="example"><button class="napkin-button" id="toggle" type="button" aria-pressed="false">Highlight</button></div></figure>
+        <figure><figcaption>Select</figcaption><div class="example"><label for="category">Category</label><select class="napkin-input" id="category"><option>Ideas</option><option>Sketches</option><option>Notes</option></select></div></figure>
+        <figure><figcaption>Editable select</figcaption><div class="example"><label for="editable-category">Category</label><input class="napkin-input" id="editable-category" list="categories" placeholder="Choose or type"><datalist id="categories"><option value="Ideas"><option value="Sketches"><option value="Notes"></datalist></div></figure>
+        <figure><figcaption>Text input</figcaption><div class="example"><label for="idea">Your idea</label><input class="napkin-input" id="idea" placeholder="A brilliant idea"></div></figure>
+        <figure><figcaption>Formatted input</figcaption><div class="example"><label for="reference">Reference (e.g. AB-123)</label><input class="napkin-input" id="reference" pattern="[A-Za-z]{2}-[0-9]{3}" placeholder="AB-123"></div></figure>
+        <figure><figcaption>Password</figcaption><div class="example"><label for="password">Password</label><input class="napkin-input" id="password" type="password" autocomplete="off"></div></figure>
+        <figure><figcaption>Text area</figcaption><div class="example"><label for="notes">Notes</label><textarea class="napkin-input" id="notes" placeholder="Write something..."></textarea></div></figure>
+        <figure><figcaption>Number input</figcaption><div class="example"><label for="number">Ideas</label><input class="napkin-input" id="number" type="number" min="0" value="3"></div></figure>
+        <figure><figcaption>Range and ticks</figcaption><div class="example"><label for="range">Amount of ink</label><input id="range" type="range" min="0" max="100" value="50"><div class="napkin-range-ticks" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div></div></figure>
+        <figure><figcaption>Vertical range</figcaption><div class="example"><label for="vertical-range">Volume</label><input class="napkin-range-vertical" id="vertical-range" type="range" value="60"></div></figure>
+        <figure><figcaption>Progress bar</figcaption><div class="example"><label for="progress">Sketching</label><progress class="napkin-progress" id="progress" max="100" value="60">60%</progress></div></figure>
+        <figure><figcaption>Indeterminate progress</figcaption><div class="example"><label for="loading">Loading ideas</label><progress class="napkin-progress" id="loading">Loading</progress></div></figure>
+        <figure><figcaption>Scroll pane</figcaption><div class="example"><div class="napkin-scroll example-scroll" role="region" aria-label="Scrollable notes" tabindex="0">An idea starts small.<br>Make a sketch.<br>Try another way.<br>Leave room to grow.<br>Keep exploring.</div></div></figure>
+        <figure><figcaption>Toolbar</figcaption><div class="example"><div class="napkin-toolbar" role="group" aria-label="Sketch tools"><label><input type="radio" name="tool" checked> Pencil</label><label><input type="radio" name="tool"> Pen</label></div></div></figure>
+        <figure><figcaption>Separator</figcaption><div class="example">First idea<hr class="napkin-separator">Next idea</div></figure>
+        <figure><figcaption>List</figcaption><div class="example"><label for="ideas-list">Ideas</label><select class="napkin-list" id="ideas-list" size="3"><option>Paper plane</option><option>Big idea</option><option>New sketch</option></select></div></figure>
+        <figure><figcaption>Table</figcaption><div class="example"><table class="napkin-table"><caption>Ideas</caption><thead><tr><th scope="col">Name</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Sketch</td><td>Draft</td></tr><tr><td>Notes</td><td>Ready</td></tr></tbody></table></div></figure>
+        <figure><figcaption>Selectable table</figcaption><div class="example"><table class="napkin-table"><caption>Choose an idea</caption><thead><tr><th scope="col">Pick</th><th scope="col">Idea</th></tr></thead><tbody><tr><td><input type="radio" name="table-choice" aria-label="Choose Sketch" checked></td><td>Sketch</td></tr><tr><td><input type="radio" name="table-choice" aria-label="Choose Notes"></td><td>Notes</td></tr></tbody></table></div></figure>
+        <figure><figcaption>Color chooser</figcaption><div class="example"><label for="color">Ink color</label><input class="napkin-input" id="color" type="color" value="#253b78"></div></figure>
+        <figure><figcaption>File chooser</figcaption><div class="example"><label for="file">Choose a sketch</label><input class="napkin-input" id="file" type="file"></div></figure>
+        <figure><figcaption>Label</figcaption><div class="example"><label class="napkin-label" for="name">Name</label><input class="napkin-input" id="name" placeholder="Your name"></div></figure>
+        <figure><figcaption>Panel</figcaption><div class="example"><fieldset class="napkin-panel"><legend>Preferences</legend><label><input type="checkbox" checked> Show ideas</label></fieldset></div></figure>
+        <figure><figcaption>Editor pane</figcaption><div class="example"><div class="napkin-editor" contenteditable="true" role="textbox" aria-label="Editable notes" aria-multiline="true">Write your notes here.</div></div></figure>
+        <figure><figcaption>Rich text pane</figcaption><div class="example"><div class="napkin-rich-editor" contenteditable="true" role="textbox" aria-label="Rich text notes" aria-multiline="true">A <strong>bright</strong> idea starts <em>small</em>.</div></div></figure>
+        <figure><figcaption>Menu and menu items</figcaption><div class="example"><details class="napkin-menu"><summary>File</summary><div class="napkin-menu-items"><a href="#getting-started">Get started</a><a href="#video">Watch the tour</a></div></details></div></figure>
+        <figure><figcaption>Check and radio menu items</figcaption><div class="example"><details class="napkin-menu"><summary>View</summary><div class="napkin-menu-items"><label class="napkin-menu-check"><input type="checkbox" checked> Grid</label><label class="napkin-menu-check"><input type="radio" name="zoom" checked> 100%</label><label class="napkin-menu-check"><input type="radio" name="zoom"> 200%</label></div></details></div></figure>
+        <figure><figcaption>Popup menu</figcaption><div class="example"><details class="napkin-menu"><summary class="napkin-button">Sketch actions</summary><div class="napkin-menu-items"><a href="#controls">Browse controls</a><a href="#getting-started">Get started</a></div></details></div></figure>
+        <figure><figcaption>Tooltip</figcaption><div class="example"><span class="napkin-tooltip"><button class="napkin-button" type="button" aria-describedby="tooltip-text">Hover or focus me</button><span class="napkin-tooltip-text" id="tooltip-text" role="tooltip">A little more detail.</span></span></div></figure>
+        <figure><figcaption>Tree</figcaption><div class="example"><ul class="napkin-tree"><li><details open><summary>Project</summary><ul><li>Ideas</li><li>Sketches</li></ul></details></li></ul></div></figure>
+        <figure><figcaption>Tabs</figcaption><div class="example"><div class="napkin-tabs"><div class="napkin-tab-list" role="tablist" aria-label="Idea details"><button class="napkin-tab" id="tab-notes" type="button" role="tab" aria-selected="true" aria-controls="tab-panel">Notes</button><button class="napkin-tab" id="tab-materials" type="button" role="tab" aria-selected="false" aria-controls="tab-panel" tabindex="-1">Materials</button></div><div class="napkin-tab-panel" id="tab-panel" role="tabpanel" aria-labelledby="tab-notes" tabindex="0">A place for ideas.</div></div></div></figure>
+        <figure><figcaption>Dialog</figcaption><div class="example"><button class="napkin-button" id="dialog-open" type="button">Open dialog</button><dialog class="napkin-dialog" id="example-dialog" aria-labelledby="dialog-title"><h3 id="dialog-title">Keep this sketch?</h3><p>Your idea is worth saving.</p><form method="dialog"><button class="napkin-button primary">Keep it</button></form></dialog></div></figure>
+        <figure><figcaption>Alert</figcaption><div class="example"><div class="napkin-panel" role="status">Remember to save your sketch.</div></div></figure>
+        <figure><figcaption>Root pane</figcaption><div class="example"><div class="napkin-root"><div class="napkin-root-header">Sketchbook</div><div class="napkin-root-content">Your workspace</div><div class="napkin-root-footer">Ready</div></div></div></figure>
+        <figure><figcaption>Desktop pane</figcaption><div class="example"><div class="napkin-desktop"><div class="napkin-window"><div class="napkin-window-titlebar">Sketches</div><div class="napkin-window-content">A workspace for ideas.</div></div></div></div></figure>
+        <figure><figcaption>Desktop icon</figcaption><div class="example"><details><summary>▧ Sketches</summary><div class="napkin-panel">Your sketches live here.</div></details></div></figure>
+        <figure><figcaption>Internal frame</figcaption><div class="example"><div class="napkin-window"><div class="napkin-window-titlebar">Untitled sketch</div><div class="napkin-window-content">Your idea goes here.</div></div></div></figure>
+        <figure><figcaption>Split pane</figcaption><div class="example"><div class="napkin-split" id="split"><div class="napkin-split-pane">Ideas</div><div class="napkin-split-pane">Notes</div></div><label for="split-range">Pane divider</label><input class="napkin-split-range" id="split-range" type="range" min="20" max="80" value="50"></div></figure>
+      </div>
+    </section>
+
+    <section id="getting-started" class="band">
+      <div class="wrap section setup">
+        <div>
+          <p class="eyebrow">Make it yours</p>
+          <h2>From napkin to app.</h2>
+          <p>Add the component project to your Blazor app, import its namespace, and load the stylesheet. Use an interactive render mode for events and bindings.</p>
+          <p>No service registration or manual script tag is needed. See the <a href="https://github.com/AlexHedley/napkinlaf-net/blob/main/src/NapkinLaf.Components/README.md">complete setup and API guide</a> for package and hosting details.</p>
+        </div>
+        <div>
+          <pre><code>dotnet add path/to/YourApp.csproj reference \
+  src/NapkinLaf.Components/NapkinLaf.Components.csproj</code></pre>
+          <pre><code>@using NapkinLaf.Components
+
+&lt;link rel="stylesheet" href="_content/NapkinLaf.Components/napkin.css" /&gt;
+
+&lt;NapkinTheme&gt;
+    &lt;NapkinPanel&gt;
+        &lt;NapkinButton Primary="true"&gt;A good idea!&lt;/NapkinButton&gt;
+    &lt;/NapkinPanel&gt;
+&lt;/NapkinTheme&gt;</code></pre>
+          <p>Put the import in <code>_Imports.razor</code>, the link in your HTML head, and the components on your interactive page.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="video" class="wrap section video">
+      <div><p class="eyebrow">Coming soon</p><h2>See the library in action.</h2><p>A video walkthrough is on the drawing board. Check back soon for a tour of Napkin UI.</p></div>
+      <div class="video-placeholder" aria-label="Video walkthrough coming soon"><span aria-hidden="true">▷</span><strong>Video coming soon</strong></div>
+    </section>
+
+    <section class="wrap section tech">
+      <h2>Made for the web, drawn by hand.</h2>
+      <p>Built with .NET 10, Blazor, Razor components, CSS, SVG, and JavaScript. Works with Interactive Server and WebAssembly. Inspired by the original <a href="https://napkinlaf.sourceforge.net/">Napkin Look &amp; Feel</a> for Java.</p>
+    </section>
+  </main>
+  <footer class="wrap site-footer"><span>Napkin UI for Blazor · MIT licensed</span><a href="https://github.com/AlexHedley/napkinlaf-net">View the project on GitHub →</a></footer>
+</body>
+</html>

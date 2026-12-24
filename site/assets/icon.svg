@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Napkin UI icon</title>
+  <desc>A hand-drawn paper sheet with a green idea check mark.</desc>
+  <path d="M25 14 92 12 111 33 109 111 30 114 19 105 20 24Z" fill="#f5f3ed" stroke="#171715" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m91 13 1 21 18-1" fill="#faf080" stroke="#171715" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m39 67 15 15 34-39" fill="none" stroke="#238a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m42 98 45-1" fill="none" stroke="#253b78" stroke-width="4" stroke-linecap="round"/>
+</svg>

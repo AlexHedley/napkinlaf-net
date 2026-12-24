@@ -40,7 +40,8 @@
         "src": "screenshots",
         "files": [
           "docfx-home.png",
-          "docfx-api-reference.png"
+          "docfx-api-reference.png",
+          "marketing-site.png"
         ],
         "dest": "screenshots"
       }

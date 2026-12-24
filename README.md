@@ -22,6 +22,7 @@ A playful, hand-drawn component library, theme, and interactive showcase for .NE
 
 - https://alexhedley.com/napkinlaf-net/
 - https://alexhedley.com/napkinlaf-net/docs/
+- https://alexhedley.com/napkinlaf-net/site/
 
 ## Run locally
 
@@ -59,6 +60,23 @@ The Pages workflow publishes the WebAssembly host on pushes to `main` or by
 manual dispatch. It configures the site base path and a `404.html` fallback
 for direct navigation to sample routes; GitHub Pages serves those fallback
 responses with HTTP 404 even when the client-side route exists.
+
+## Marketing site
+
+The standalone vanilla HTML, CSS, and JavaScript site in [`site/`](site/) introduces
+the library, shows its controls, and links to the showcase and documentation.
+Serve it locally with `python3 -m http.server 8000 --directory site` and open
+`http://localhost:8000/`. It needs no build or .NET runtime; copy the entire
+directory to deploy it independently. The Pages workflow publishes it at
+[`/site/`](https://alexhedley.github.io/napkinlaf-net/site/) alongside the
+showcase and documentation. The Blazing Story catalog is an interactive server
+app and must be run separately as described below.
+
+The site uses standalone HTML examples styled with the component theme; the
+showcase and story catalog demonstrate the actual Blazor components. It
+contains copies of the component stylesheet, SVGs, font and font license, and
+brand artwork. When the originals change, update the corresponding files in
+`site/assets/` as well.
 
 ## Sample pages
 
