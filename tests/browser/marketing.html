@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Marketing site checks</title><link rel="icon" href="../../site/assets/icon.svg"></head>
+<body>
+<pre id="result">Running...</pre>
+<iframe src="../../site/" title="Marketing site"></iframe>
+<script>
+const result = document.getElementById("result");
+document.querySelector("iframe").addEventListener("load", event => {
+    try {
+        const page = event.target.contentDocument;
+        const search = page.querySelector("#gallery-search");
+        const figures = [...page.querySelectorAll("#gallery figure")];
+        const check = (condition, message) => { if (!condition) throw new Error(message); };
+        check(figures.length === 40, "Control gallery is complete");
+        check(!search.parentElement.hidden, "Search is available");
+        check(!page.querySelector("#gallery img"), "Gallery uses controls rather than screenshots");
+        check(figures.every(figure => figure.querySelector(".example")), "Each gallery card has an example");
+        search.value = "BUTTON";
+        search.dispatchEvent(new Event("input"));
+        check(figures.filter(figure => !figure.hidden).length === 3, "Search filters without case sensitivity");
+        search.value = "no such control";
+        search.dispatchEvent(new Event("input"));
+        check(page.querySelector("#gallery-status").textContent === "0 controls found.", "Empty results are announced");
+        search.value = "";
+        search.dispatchEvent(new Event("input"));
+        check(figures.every(figure => !figure.hidden), "Clearing search restores the gallery");
+        page.querySelector("#idea-button").click();
+        check(page.querySelector("#idea-count").textContent === "1 idea", "Button updates the counter");
+        page.querySelector("#toggle").click();
+        check(page.querySelector("#toggle").getAttribute("aria-pressed") === "true", "Toggle changes its state");
+        page.querySelector("#tab-materials").click();
+        check(page.querySelector("#tab-materials").getAttribute("aria-selected") === "true" && page.querySelector("#tab-panel").textContent.includes("Paper"), "Tabs update the selected panel");
+        const split = page.querySelector("#split-range");
+        split.value = "70";
+        split.dispatchEvent(new Event("input"));
+        check(page.querySelector("#split").style.getPropertyValue("--split") === "70%", "Split pane updates with the range");
+        const dialog = page.querySelector("#example-dialog");
+        page.querySelector("#dialog-open").click();
+        check(dialog.matches(":modal"), "Dialog opens modally");
+        dialog.close();
+        result.dataset.passed = "true";
+        result.textContent = "PASS marketing site";
+    } catch (error) {
+        result.textContent = `FAIL ${error.message}`;
+    }
+});
+</script>
+</body>
+</html>

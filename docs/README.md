@@ -7,6 +7,10 @@ a forms/notebook workshop, screenshots, and a complete component coverage map.
 
 ## Screenshots
 
+### Marketing site
+
+![The Napkin UI marketing site and its control examples](screenshots/marketing-site.png)
+
 ### Demo website
 
 ![The Napkin UI demo website and its interactive controls](screenshots/website.png)

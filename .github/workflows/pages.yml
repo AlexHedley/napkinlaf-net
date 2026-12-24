@@ -35,6 +35,10 @@ jobs:
           dotnet tool run docfx -- docs/docfx.json
           mkdir -p artifacts/pages/wwwroot/docs
           cp -a docs/_site/. artifacts/pages/wwwroot/docs/
+      - name: Add marketing site
+        run: |
+          mkdir -p artifacts/pages/wwwroot/site
+          cp -a site/. artifacts/pages/wwwroot/site/
       - name: Configure base path and route fallback
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
